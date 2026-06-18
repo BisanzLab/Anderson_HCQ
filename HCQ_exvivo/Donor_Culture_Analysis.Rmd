@@ -1,0 +1,519 @@
+---
+title: "HCQ_exvivo_16Sseq"
+author: "Ben Anderson"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    code_folding: show
+    theme: spacelab
+    number_sections: true
+    highlight: monochrome
+    fig_width: 11
+    fig_height: 8.5
+    toc: true
+    toc_float: true
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning=FALSE, message=F)
+```
+
+# Background
+
+Hydroxychloroquine (HCQ) is a DMARD that has been shown to alter gut microbiome composition in mice. We want to examine its effect on ex vivo donor cultures.
+
+## Purpose
+
+Assess antibacterial activity against donor ex vivo fecal samples.
+
+
+## Experimental Methods
+
+- 200 uL of BHI-CHAVR for each culture
+- 512 ug/mL of HCQ in water or matched vehicle was added to each culture
+- Grown in plate reader at 37C anaerobically for 48 hours.
+- Extracted using ZymoBIOMICS DNA kit
+- Library prep using github protocol: https://github.com/BisanzLab/AmpliconSeq 
+- DADA2 pipeline
+
+
+## Notes
+
+
+# Setup
+
+```{r setup_packages, echo=FALSE, message=FALSE}
+
+library(phyloseq)
+library(ALDEx2)
+library(qiime2R)
+library(tidyverse)
+library(vegan)
+library(readxl)
+library(ape)
+
+
+```
+
+
+## Load packages and color palette
+
+```{r}
+
+sessionInfo()
+theme_set(theme_q2r())
+
+plot_colors <- list() 
+plot_colors$DonorIDs <- c(BZH08 = "#F8766D", BZH64 = "#619CFF", GermFree ="#00BA38")
+plot_colors$ResSen <- c(Sensitive = "#F8766D", Resistant = "#619CFF", GermFree ="#00BA38", `42Int` = "purple3", `16Int` = "cyan4")
+plot_colors$Phylum_colors <- c("Pseudomonadota" = "aquamarine3","Actinomycetota" = "firebrick","Bacteroidota" = "olivedrab","Verrucomicrobiota" = "gold","Bacillota_A" = "darkorchid","Bacillota" = "steelblue2","Bacillota_C" = "darkblue","Fusobacteriota" = "darkorange","Spirochaetota" = "chartreuse2")
+```
+
+
+# Read in Data
+
+Filter for samples in metadata
+
+```{r read_in_data}
+asv_table <- read_qza("data/ASV_table.qza")$data
+asv_taxonomy <- read_tsv("data/ASV_d2taxonomy.txt")
+metadata <- read.csv("metadata/HCQ_exvivo_metadata_06Jan2022.csv")
+asv_tree <- read_qza("data/ASV_denovotree.qza")$data
+
+asv_table <- asv_table %>% as.data.frame() %>% dplyr::select(metadata$SampleID)
+
+```
+
+# Taxonomic Information
+
+This gives a rough idea of what taxonomic information is available for the ASVs. So, all of the species can be placed into Kingdom, Phylum, Class, Order, and Family, but only 82% have a defined Genus, only 18% have a species.
+
+```{r breakdownoftaxonomyinformation}
+asv_taxonomy %>%
+  dplyr::select(-ASV, -Sequence) %>%
+  apply(., MARGIN=2, function(x) sum(!is.na(x))/nrow(asv_taxonomy)*100)
+
+asv_taxonomy <- asv_taxonomy %>% 
+  mutate(ASV_Number = paste0("ASV_",row_number()))
+
+```
+
+
+# QC
+
+Here I just want to get an idea of how many reads there are in my samples, as well as the average number of reads. I am also checking to see which samples have abnormally low reads as we may want to exclude these from our analysis. Additionally, so the samples have been repeated, so we want eliminate one copy of each repeated sample.
+
+```{r asvinformation1}
+print(paste("The total number of reads is", sum(asv_table)))
+print(paste("The average number of reads is", colSums(asv_table) %>% mean()))
+```
+
+```{r asvinformation2}
+colSums(asv_table) %>% sort()
+```
+
+Checking that metadata and table match.
+
+```{r checkmetadatavsasv_table}
+asv_table %>% 
+  as_tibble() %>% 
+  rownames_to_column("FeatureID") %>%
+  pivot_longer(!FeatureID, names_to = "SampleID", values_to = "Counts") %>%
+  filter(!SampleID %in% metadata$SampleID) %>%
+  distinct() %>%
+  pull()
+```
+
+```{r}
+metadata<-
+metadata %>%
+  full_join(
+    data.frame(Counts=colSums(asv_table)) %>% rownames_to_column("SampleID")
+  )
+
+```
+
+The following samples have less than 10,000 reads and are being removed. So are samples with replicates where both sequenced properly.
+
+```{r}
+metadata %>% filter(Counts < 10000) %>% pull(SampleID)
+
+metadata <- metadata %>% filter(Counts >= 10000)
+
+metadata <- metadata %>% filter(
+  !SampleID %in% c(
+    "MSK_BZH08_BHI_HCQ512_3"
+  )
+)
+
+interactive_table(metadata)
+```
+
+Now we will match the table/taxonomy/tree to the metadata.
+
+```{r}
+asv_table<-asv_table[,metadata$SampleID] %>% filter_features(minsamples = 1, minreads = 1)
+asv_taxonomy<-asv_taxonomy %>% filter(ASV %in% rownames(asv_table))
+asv_tree<-drop.tip(asv_tree, asv_tree$tip.label[!asv_tree$tip.label %in% asv_taxonomy$ASV])
+```
+
+Next we will remove any samples that are not assigned a Phylum as these are likely to be sequencing artifacts
+
+```{r}
+asv_taxonomy<-asv_taxonomy %>% filter(!is.na(Phylum))
+asv_table<-asv_table[asv_taxonomy$ASV,]
+asv_tree<-ape::drop.tip(asv_tree, asv_tree$tip.label[!asv_tree$tip.label %in% asv_taxonomy$ASV])
+```
+
+# Taxa At a glance.
+
+I just want to get an idea of the overall breakdown of the taxa in each sample. This will give me an idea of the basic composition of each sample at a genus, phylum, and species level. This will allow me to determine if any samples should be looked into further because they are extremely dissimilar to each other within the same group.
+
+```{r}
+input <- metadata %>% 
+  filter(Sample_Type == "input")
+
+inputasv <- asv_table[,input$SampleID]
+
+summarize_taxa(inputasv, asv_taxonomy %>% column_to_rownames("ASV"))$Genus %>%
+  taxa_barplot(., metadata, "Donor") +
+  theme(axis.title.x=element_blank(),
+        axis.text.x=element_blank(),
+        axis.ticks.x=element_blank())
+ggsave("figures/taxa_barplot.pdf", width=6, height=3, useDingbats=F)
+```
+
+## Filter Sample List
+
+Here I am only analyzing the HCQ and BHI-CHVR samples
+
+```{r}
+
+metadata <- metadata %>% 
+  filter(Media == "BHI") %>% 
+  filter(Drug == "HCQ")
+
+asv_table <- asv_table[, metadata$SampleID]
+
+```
+
+# Alpha Diversity
+
+```{r}
+
+samples <- metadata %>% 
+  filter(Donor %in% c("BZH08","BZH64","BZH16","BZH42")) %>% 
+  pull(SampleID)
+
+alpha_diversity<-
+  asv_table[,samples] %>% subsample_table() %>% make_proportion() %>% t() %>% picante::pd(., asv_tree) %>% as.data.frame() %>% rownames_to_column("SampleID") %>%
+  full_join(
+    asv_table[,samples] %>% subsample_table() %>% make_proportion() %>% t() %>% vegan::diversity(index="shannon") %>% data.frame(Shannon=.) %>% rownames_to_column("SampleID") 
+  ) %>%
+  dplyr::rename(Phylogenetic_Diversity=PD, Obs_ASVs=SR) %>% 
+  pivot_longer(!SampleID, names_to = "Metric", values_to = "Diversity") %>%
+  left_join(metadata)
+```
+
+## Alpha Diversity Stats
+
+```{r}
+donorlist <- alpha_diversity$Donor %>% unique()
+for (x in donorlist) {
+alpha_diversity %>% 
+  filter(Sample_Type != "input") %>%
+  filter(Metric == "Shannon") %>% 
+  filter(Donor == x) %>% 
+  mutate(Concentration = as.factor(Concentration)) -> a
+print(paste0(x,"_BHI_HCQ"))
+print(t.test(a$Diversity~a$Concentration))
+}
+```
+
+# Beta Diversity 
+
+## All Donors Clr-Eulcidean just HCQ
+
+```{r}
+input <- metadata %>%
+  mutate(Group = case_when(
+    Concentration_Drug %in% c("HCQ0") ~ "Veh",
+    Concentration_Drug == "HCQ512" ~ "HCQ"
+  )) %>%
+  filter(Group %in% c("HCQ", "Veh")) %>%
+  filter(Sample_Type == "in vitro")
+
+inputasv <- asv_table[,input$SampleID]
+
+CLR_euclidean <- inputasv %>% make_clr() %>% t() %>% dist(method = "euclidean")
+
+pcoa_clr_euc <- ape::pcoa(CLR_euclidean)
+
+```
+
+## Variance Explained
+
+```{r}
+
+varexp <- pcoa_clr_euc$values %>% 
+  as.data.frame() %>%
+    mutate(PC=1:nrow(.)) %>%
+    mutate(Metric="euclid") %>% 
+  dplyr::select(Metric, PC, VarianceExplained=Relative_eig) %>% 
+  mutate(VarianceExplained=VarianceExplained*100) %>%
+  group_by(Metric) %>%
+  mutate(CumulativeVarianceExplained=cumsum(VarianceExplained)) %>%
+  filter(PC<10)
+
+
+interactive_table(varexp)
+
+varexp %>%
+ggplot(aes(x=PC, y=CumulativeVarianceExplained, color=Metric)) +
+  geom_line() +
+  scale_x_continuous(breaks=seq(2,10,2))
+# ggsave("/home/bda5161/MiSeq_Analysis/Antimalarials_06Jan2022_MiSeq/Figures/screeBZH64.pdf", height=2, width=3, useDingbats=F)
+```
+
+## ALDEx
+
+### ASV
+
+```{r}
+donors <- c("BZH08","BZH16","BZH42","BZH64")
+
+selection_metadata <- metadata %>% 
+  filter(Media == "BHI" & Sample_Type == "in vitro") 
+
+
+aldex_results_ASV <- lapply(donors, function(donor) {
+  a <- selection_metadata %>% filter(Donor == donor) %>% 
+      arrange(Concentration)
+    
+    samples <- asv_table %>%
+      as.data.frame %>%
+      dplyr::select(a$SampleID)
+    
+    conds <- a %>%
+      pull(Concentration)
+    
+    results <- aldex(
+      samples,
+      conds,
+      mc.samples = 128,
+      test = "t",
+      effect = TRUE,
+      include.sample.summary = FALSE,
+      denom = "all",
+      verbose = FALSE
+    ) %>% 
+      as.data.frame() %>% 
+      dplyr::select(effect, diff.btw, we.eBH) %>%
+      mutate(Donor = donor, Drug = "HCQ") %>%
+      rownames_to_column("ASV")
+    return(results)
+}) %>% 
+  do.call(rbind, .)
+
+```
+
+
+### Genus
+
+```{r}
+
+selection_metadata <- metadata %>% 
+  filter(Media == "BHI" & Sample_Type == "in vitro" & Drug == "HCQ") 
+
+genus_asv_table <- asv_table %>% 
+  filter_features(minsamples = 1, minreads = 1) %>% 
+    summarize_taxa(., asv_taxonomy %>% column_to_rownames("ASV")) %>%
+  .$Genus
+
+aldex_results_genus <- lapply(donors, function(donor) {
+  selection <- selection_metadata %>% filter(Donor == donor) %>% 
+      arrange(Concentration)
+    
+    samples <- genus_asv_table %>%
+      dplyr::select(selection$SampleID)
+      
+    conds <- selection %>%
+      mutate(SampleID = factor(SampleID, levels = colnames(samples))) %>% 
+      arrange(SampleID) %>% 
+      pull(Concentration)
+    
+    results <- aldex(
+      samples,
+      conds,
+      mc.samples = 128,
+      test = "t",
+      effect = TRUE,
+      include.sample.summary = FALSE,
+      denom = "all",
+      verbose = FALSE
+    ) %>% 
+      as.data.frame() %>% 
+      dplyr::select(effect, diff.btw, we.eBH) %>%
+      mutate(Donor = donor) %>%
+      rownames_to_column("ASV")
+  }) %>% 
+  do.call(rbind, .)
+
+
+
+
+```
+
+
+------------------------------------------------------------------------
+
+# Analysis
+
+## Alpha Diversity
+
+**Question:** Do samples treated with HCQ have reduced diversity?
+
+```{r}
+
+alpha_diversity %>% 
+  filter(Media == "BHI" & Drug == "HCQ") %>% 
+  ggplot(aes(x = Donor, y = Diversity, fill = Concentration)) +
+  geom_bar(position = "dodge", stat = "summary") +
+  ylab("Observed ASVs") +
+  theme_q2r() +
+  geom_point(position = position_jitterdodge(jitter.width=0.2, jitter.height = 0), shape=21, size = 5, show.legend = FALSE) +
+  labs(fill = "[HCQ]") +
+  facet_wrap(~Metric, scales = "free")
+
+```
+
+### Stats
+
+```{r}
+
+lapply(unique(alpha_diversity$Metric), function(x) {
+
+temp <- alpha_diversity %>% 
+  filter(Media == "BHI") %>% 
+  filter(Sample_Type == "in vitro") %>% 
+  filter(Drug == "HCQ") %>% 
+  filter(Metric == x) %>% 
+  aov(Diversity ~ Donor:Concentration, .) %>% 
+  TukeyHSD()
+
+stats <- temp$`Donor:Concentration` %>% 
+  as.data.frame() %>% 
+  rownames_to_column("Comp") %>% 
+  mutate(Metric = x)
+
+return(stats)
+} ) %>% 
+  do.call(rbind, .) %>% 
+  interactive_table(.)
+
+```
+
+
+**Conclusion:** They do, HCQ appears to significantly reduced Shannon's diversity, richness, and phylogenetic diversity. 
+
+## Beta Diversity
+
+**Question:** Do samples treated with HCQ group differently from Veh treated samples?
+
+
+```{r}
+pcoa_clr_euc$vectors %>%
+  as.data.frame() %>%
+  rownames_to_column("SampleID") %>%
+  dplyr::select(SampleID, PC1 = Axis.1, PC2 = Axis.2) %>%
+  left_join(metadata) %>%
+  mutate(Group = case_when(
+    Concentration_Drug %in% c("Art0", "HCQ0") ~ "Veh",
+    Concentration_Drug == "HCQ512" ~ "HCQ"
+  )) %>%
+  ggplot(aes(
+    x = PC1,
+    y = PC2,
+    shape = Donor,
+    color = Group
+  )) +
+  geom_point() +
+  theme_q2r()
+# ggsave("/home/bda5161/MiSeq_Analysis/Antimalarials_06Jan2022_MiSeq/Figures/pca_hcq.pdf", height=2, width=3, useDingbats=F)
+
+```
+
+### Adonis
+
+```{r}
+
+distances <- as.matrix(CLR_euclidean)
+
+sorted_metadata <- metadata %>% 
+  filter(SampleID %in% rownames(distances)) %>% 
+  mutate(SampleID = factor(SampleID, levels = rownames(distances))) %>% 
+  arrange(SampleID)
+
+adonis2(distances ~ Donor*Concentration, data = sorted_metadata, by = "terms")
+
+
+```
+
+**Conclusion:** They do group differently. Here we can see a significant separation by both donor, drug, and donr and drug. Suggesting that both donor composition and drug treatment impact grouping.
+
+
+## ALDEx
+
+**Question:** Are there differentially abundant ASVs and/or genera?
+
+### ASV
+
+```{r}
+
+taxa <- aldex_results_ASV %>% 
+  filter(we.eBH < 0.1) %>% 
+  pull(ASV)
+
+order <- aldex_results_ASV
+
+heatmap_table <- aldex_results_ASV %>% 
+  filter(ASV %in% taxa) %>% 
+  complete(ASV, Donor, fill = list(we.eBH = 1)) %>% 
+  mutate(sig = ifelse(we.eBH < 0.1, "*", "")) %>% 
+  left_join(asv_taxonomy) %>% 
+  mutate(ID = paste0(ASV_Number, "_", Genus, "_", Species))
+  
+ggplot(heatmap_table, aes(x = Donor, y = reorder(ID, effect), fill = effect)) +
+  geom_tile() +  
+  scale_fill_gradient2(low="cornflowerblue", high="darkred", na.value = "grey80") +
+  geom_text(aes(label = sig))
+
+```
+
+
+### Genus
+
+```{r}
+
+taxa <- aldex_results_genus %>% 
+  filter(we.eBH < 0.1) %>% 
+  pull(ASV)
+
+order <- aldex_results_genus
+
+heatmap_table <- aldex_results_genus %>% 
+  filter(ASV %in% taxa) %>% 
+  complete(ASV, Donor, fill = list(we.eBH = 1)) %>% 
+  mutate(sig = ifelse(we.eBH < 0.1, "*", "")) %>% 
+  separate_wider_delim(cols = "ASV", names = c("Kingdom","Phylum","Class","Order", "Family", "Genus"), delim = "; ")
+  
+ggplot(heatmap_table, aes(x = Donor, y = reorder(Genus, effect), fill = effect)) +
+  geom_tile() +  
+  scale_fill_gradient2(low="cornflowerblue", high="darkred", na.value = "grey80") +
+  geom_text(aes(label = sig))
+
+```
+
+**Conclusion:** Yes, we can detect consistent enrichments of Bacteroides and Eggerthella, and consistent depletions of Collinsella and Copprococcus. So HCQ does seem to alter the gut microbiome composition.

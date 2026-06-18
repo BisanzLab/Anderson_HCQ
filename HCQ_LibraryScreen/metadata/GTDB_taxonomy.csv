@@ -1,0 +1,648 @@
+StrainID,Domain,Phylum,Class,Order,Family,Genus,GTDB_Species
+JEB00001,NA,NA,NA,NA,NA,NA,NA
+JEB00002,NA,NA,NA,NA,NA,NA,NA
+JEB00003,NA,NA,NA,NA,NA,NA,NA
+JEB00004,NA,NA,NA,NA,NA,NA,NA
+JEB00005,NA,NA,NA,NA,NA,NA,NA
+JEB00006,NA,NA,NA,NA,NA,NA,NA
+JEB00007,NA,NA,NA,NA,NA,NA,NA
+JEB00008,NA,NA,NA,NA,NA,NA,NA
+JEB00009,NA,NA,NA,NA,NA,NA,NA
+JEB00010,Bacteria,Pseudomonadota,Gammaproteobacteria,Enterobacterales,Enterobacteriaceae,Edwardsiella,Edwardsiella tarda
+JEB00011,Bacteria,Pseudomonadota,Gammaproteobacteria,Enterobacterales,Enterobacteriaceae,Proteus,Proteus penneri
+JEB00012,NA,NA,NA,NA,NA,NA,NA
+JEB00013,NA,NA,NA,NA,NA,NA,NA
+JEB00014,NA,NA,NA,NA,NA,NA,NA
+JEB00015,Bacteria,Pseudomonadota,Gammaproteobacteria,Enterobacterales,Enterobacteriaceae,Escherichia,Escherichia coli
+JEB00016,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Micrococcaceae,Micrococcus,Micrococcus luteus
+JEB00017,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides thetaiotaomicron
+JEB00018,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides fragilis
+JEB00019,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides eggerthii
+JEB00020,Bacteria,Verrucomicrobiota,Verrucomicrobiae,Verrucomicrobiales,Akkermansiaceae,Akkermansia,Akkermansia muciniphila
+JEB00021,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides acidifaciens
+JEB00022,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides ovatus
+JEB00023,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides uniformis
+JEB00024,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Phocaeicola,Phocaeicola vulgatus
+JEB00025,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Tannerellaceae,Parabacteroides,Parabacteroides merdae
+JEB00026,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Prevotella,Prevotella copri
+JEB00027,Bacteria,Bacillota_A,Clostridia,Tissierellales,Peptoniphilaceae,Anaerococcus,Anaerococcus hydrogenalis
+JEB00028,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Enterocloster,Enterocloster asparagiformis
+JEB00029,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Dorea_A,Dorea_A longicatena
+JEB00030,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Agathobacter,Agathobacter rectalis
+JEB00031,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Clostridium_AP,Clostridium_AP scindens
+JEB00032,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Lachnospira,Lachnospira eligens
+JEB00033,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus,Enterococcus faecalis
+JEB00034,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides finegoldii
+JEB00035,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides stercoris
+JEB00036,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides xylanisolvens
+JEB00037,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Anaerobutyricum,Anaerobutyricum hallii
+JEB00038,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00039,Bacteria,Bacillota_A,Clostridia,Eubacteriales,Eubacteriaceae,Eubacterium,Eubacterium limosum
+JEB00040,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Lactonifactor,Lactonifactor longoviformis
+JEB00041,Bacteria,Bacillota_A,Clostridia,Oscillospirales,Ruminococcaceae,Faecalibacterium,Faecalibacterium duncaniae
+JEB00042,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Blautia,Blautia sp001304935
+JEB00043,Bacteria,Bacillota,Bacilli,Erysipelotrichales,Erysipelotrichaceae,Clostridium_AQ,Clostridium_AQ innocuum
+JEB00044,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Clostridium_Q,Clostridium_Q symbiosum
+JEB00045,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Dorea,Dorea formicigenerans
+JEB00046,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Blautia_A,Blautia_A obeum
+JEB00047,NA,NA,NA,NA,NA,NA,NA
+JEB00048,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium breve
+JEB00049,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium longum
+JEB00050,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium bifidum
+JEB00051,Bacteria,Bacillota,Bacilli,Erysipelotrichales,Coprobacillaceae,Thomasclavelia,Thomasclavelia saccharogumia
+JEB00052,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Blautia,Blautia coccoides
+JEB00053,Bacteria,Bacillota,Bacilli,Lactobacillales,Lactobacillaceae,Limosilactobacillus,Limosilactobacillus reuteri
+JEB00054,Bacteria,Bacillota,Bacilli,Lactobacillales,Lactobacillaceae,Lacticaseibacillus,Lacticaseibacillus rhamnosus
+JEB00055,NA,NA,NA,NA,NA,NA,NA
+JEB00056,NA,NA,NA,NA,NA,NA,NA
+JEB00057,NA,NA,NA,NA,NA,NA,NA
+JEB00058,Bacteria,Bacillota_A,Clostridia,Peptostreptococcales,Peptostreptococcaceae,Clostridioides,Clostridioides difficile
+JEB00059,Bacteria,Bacillota_A,Clostridia,Peptostreptococcales,Peptostreptococcaceae,Clostridioides,Clostridioides difficile
+JEB00060,NA,NA,NA,NA,NA,NA,NA
+JEB00061,NA,NA,NA,NA,NA,NA,NA
+JEB00062,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Tannerellaceae,Parabacteroides,Parabacteroides distasonis
+JEB00063,Bacteria,Pseudomonadota,Gammaproteobacteria,Enterobacterales,Enterobacteriaceae,Providencia,Providencia alcalifaciens
+JEB00064,Bacteria,Pseudomonadota,Gammaproteobacteria,Enterobacterales,Enterobacteriaceae,Providencia,Providencia rettgeri
+JEB00065,Bacteria,Bacillota,Bacilli,Erysipelotrichales,Coprobacillaceae,Thomasclavelia,Thomasclavelia spiroformis
+JEB00066,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00067,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00068,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00069,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00070,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00071,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Gordonibacter,Gordonibacter sp003339845
+JEB00072,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00073,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00074,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00075,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00076,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00077,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00078,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00079,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00080,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00081,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00082,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00083,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00084,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00085,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00086,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00087,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00088,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00089,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00090,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00091,NA,NA,NA,NA,NA,NA,NA
+JEB00092,NA,NA,NA,NA,NA,NA,NA
+JEB00093,NA,NA,NA,NA,NA,NA,NA
+JEB00094,NA,NA,NA,NA,NA,NA,NA
+JEB00095,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00096,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Paraeggerthella,Paraeggerthella hongkongensis_A
+JEB00097,NA,NA,NA,NA,NA,NA,NA
+JEB00098,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Gordonibacter,Gordonibacter pamelaeae
+JEB00099,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Gordonibacter,Gordonibacter pamelaeae
+JEB00100,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Gordonibacter,Gordonibacter urolithinfaciens
+JEB00101,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella sinensis
+JEB00102,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Adlercreutzia,Adlercreutzia hattorii
+JEB00103,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Adlercreutzia,Adlercreutzia hattorii
+JEB00104,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Senegalimassilia,Senegalimassilia anaerobia
+JEB00105,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Slackia_A,Slackia_A isoflavoniconvertens
+JEB00106,NA,NA,NA,NA,NA,NA,NA
+JEB00107,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Slackia,Slackia exigua
+JEB00108,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Slackia,Slackia heliotrinireducens
+JEB00109,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Rubneribacter,Rubneribacter badeniensis
+JEB00110,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Coriobacteriaceae,Collinsella,Collinsella aerofaciens
+JEB00111,NA,NA,NA,NA,NA,NA,NA
+JEB00112,Bacteria,Bacillota,Bacilli,Erysipelotrichales,Erysipelotrichaceae,Amedibacillus,Amedibacillus dolichus
+JEB00113,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Anaerostipes,Anaerostipes hadrus
+JEB00114,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Coriobacteriaceae,Enorma,Enorma sp000333815
+JEB00115,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Atopobiaceae,Parolsenella,Parolsenella catena
+JEB00116,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Atopobiaceae,Olsenella,Olsenella uli
+JEB00117,Bacteria,Bacillota_A,Clostridia,Oscillospirales,Oscillospiraceae,Flavonifractor,Flavonifractor plautii
+JEB00118,Bacteria,Bacillota_C,Negativicutes,Acidaminococcales,Acidaminococcaceae,Acidaminococcus,Acidaminococcus intestini
+JEB00119,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides fragilis_A
+JEB00120,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Phocaeicola,Phocaeicola dorei
+JEB00121,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium longum
+JEB00122,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Clostridium_Q,Clostridium_Q symbiosum
+JEB00123,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Actinomycetaceae,Actinomyces,Actinomyces oris
+JEB00124,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Stomatobaculum,Stomatobaculum longum
+JEB00125,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides intestinigallinarum
+JEB00126,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium longum
+JEB00127,Bacteria,Bacillota,Bacilli,Erysipelotrichales,Coprobacillaceae,Coprobacillus,Coprobacillus cateniformis
+JEB00128,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides caccae
+JEB00129,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides fragilis
+JEB00130,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides uniformis
+JEB00131,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium longum
+JEB00133,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides cellulosilyticus
+JEB00134,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides fragilis
+JEB00135,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides stercoris
+JEB00136,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium longum
+JEB00137,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Oribacterium,Oribacterium sinus
+JEB00138,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Phocaeicola,Phocaeicola dorei
+JEB00139,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides fragilis
+JEB00140,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Phocaeicola,Phocaeicola vulgatus
+JEB00141,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium dentium
+JEB00142,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Tannerellaceae,Parabacteroides,Parabacteroides goldsteinii
+JEB00143,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Phocaeicola,Phocaeicola dorei
+JEB00144,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides ovatus
+JEB00145,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium adolescentis
+JEB00146,Bacteria,Bacillota_A,Clostridia,Christensenellales,Christensenellaceae,Christensenella,Christensenella hongkongensis
+JEB00147,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Tannerellaceae,Parabacteroides,Parabacteroides johnsonii
+JEB00148,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Phocaeicola,Phocaeicola dorei
+JEB00149,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides salyersiae
+JEB00150,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium angulatum
+JEB00151,NA,NA,NA,NA,NA,NA,NA
+JEB00152,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Tannerellaceae,Parabacteroides,Parabacteroides merdae
+JEB00153,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Phocaeicola,Phocaeicola dorei
+JEB00154,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides xylanisolvens
+JEB00155,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium breve
+JEB00156,Bacteria,Bacillota_A,Clostridia,Clostridiales,Clostridiaceae,Clostridium_AT,Clostridium_AT sp000466585
+JEB00157,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Tannerellaceae,Parabacteroides,Parabacteroides merdae
+JEB00158,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides eggerthii
+JEB00159,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides thetaiotaomicron
+JEB00160,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium breve
+JEB00161,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Lachnoanaerobaculum,Lachnoanaerobaculum sp000296385
+JEB00162,NA,NA,NA,NA,NA,NA,NA
+JEB00163,Bacteria,Fusobacteriota,Fusobacteriia,Fusobacteriales,Fusobacteriaceae,Fusobacterium_A,Fusobacterium_A ulcerans
+JEB00164,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides fragilis
+JEB00165,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium breve
+JEB00166,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Enterocloster,Enterocloster aldenensis
+JEB00167,Bacteria,Spirochaetota,Spirochaetia,Treponematales,Treponemataceae,Treponema_B,Treponema_B denticola
+JEB00168,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides fragilis
+JEB00169,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides xylanisolvens
+JEB00170,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium breve
+JEB00171,Bacteria,Bacillota_A,Clostridia,Clostridiales,Clostridiaceae,Clostridium_X,Clostridium_X cadaveris
+JEB00172,NA,NA,NA,NA,NA,NA,NA
+JEB00173,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides zhangwenhongii
+JEB00174,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides uniformis
+JEB00175,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium longum
+JEB00176,Bacteria,Bacillota_A,Clostridia,Clostridiales,Clostridiaceae,Clostridium_X,Clostridium_X cadaveris
+JEB00177,NA,NA,NA,NA,NA,NA,NA
+JEB00178,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus_B,Enterococcus_B faecium
+JEB00179,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides thetaiotaomicron
+JEB00180,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium vaginale_D
+JEB00181,NA,NA,NA,NA,NA,NA,NA
+JEB00182,NA,NA,NA,NA,NA,NA,Unclassified Bacteria
+JEB00183,NA,NA,NA,NA,NA,NA,NA
+JEB00184,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus_B,Enterococcus_B faecium
+JEB00185,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides uniformis
+JEB00186,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium piotii
+JEB00187,Bacteria,Bacillota,Bacilli,Lactobacillales,Lactobacillaceae,Lactobacillus,Lactobacillus jensenii
+JEB00188,Bacteria,Bacillota_A,Clostridia,Tissierellales,Peptoniphilaceae,Peptoniphilus_B,Peptoniphilus_B duerdenii
+JEB00189,Bacteria,Bacillota,Bacilli,Erysipelotrichales,Erysipelotrichaceae,Clostridium_AQ,Clostridium_AQ innocuum
+JEB00190,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus_B,Enterococcus_B faecium
+JEB00191,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium vaginale
+JEB00192,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Ruminococcus_B,Ruminococcus_B gnavus
+JEB00193,NA,NA,NA,NA,NA,NA,NA
+JEB00194,Bacteria,Bacillota_A,Clostridia,Tissierellales,Peptoniphilaceae,Anaerosphaera,Anaerosphaera mikwangii
+JEB00195,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Eisenbergiella,Eisenbergiella porci
+JEB00196,NA,NA,NA,NA,NA,NA,-
+JEB00197,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium piotii
+JEB00198,NA,NA,NA,NA,NA,NA,NA
+JEB00199,Bacteria,Bacillota,Bacilli,Lactobacillales,Lactobacillaceae,Limosilactobacillus,Limosilactobacillus portuensis
+JEB00200,Bacteria,Bacillota_A,Clostridia,Oscillospirales,Acutalibacteraceae,Clostridium_E,Clostridium_E jeddahense
+JEB00201,Bacteria,Bacillota_A,Clostridia,Tissierellales,Peptoniphilaceae,Finegoldia,Finegoldia magna_H
+JEB00202,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium vaginale
+JEB00203,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Lachnoanaerobaculum,Lachnoanaerobaculum sp000209465
+JEB00204,NA,NA,NA,NA,NA,NA,NA
+JEB00205,NA,NA,NA,NA,NA,NA,NA
+JEB00206,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium adolescentis
+JEB00207,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides uniformis
+JEB00208,NA,NA,NA,NA,NA,NA,NA
+JEB00209,NA,NA,NA,NA,NA,NA,NA
+JEB00210,Bacteria,Bacillota,Bacilli,Erysipelotrichales,Coprobacillaceae,Thomasclavelia,Thomasclavelia ramosa
+JEB00211,Bacteria,Fusobacteriota,Fusobacteriia,Fusobacteriales,Fusobacteriaceae,Fusobacterium,Fusobacterium animalis
+JEB00212,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium piotii
+JEB00213,Bacteria,Bacillota,Bacilli,Lactobacillales,Lactobacillaceae,Lactobacillus,Lactobacillus gasseri
+JEB00215,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus,Enterococcus faecalis
+JEB00216,Bacteria,Fusobacteriota,Fusobacteriia,Fusobacteriales,Fusobacteriaceae,Fusobacterium,Fusobacterium polymorphum
+JEB00217,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium piotii
+JEB00218,Bacteria,Bacillota,Bacilli,Lactobacillales,Lactobacillaceae,Lactobacillus,Lactobacillus gasseri
+Empty,NA,NA,NA,NA,NA,NA,-
+JEB00219,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Atopobiaceae,Olsenella_I,Olsenella_I phocaeensis
+JEB00220,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus_B,Enterococcus_B faecium
+JEB00221,NA,NA,NA,NA,NA,NA,NA
+JEB00222,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium piotii
+JEB00223,Bacteria,Bacillota,Bacilli,Lactobacillales,Lactobacillaceae,Lactobacillus,Lactobacillus gasseri
+JEB00224,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Tannerellaceae,Parabacteroides,Parabacteroides distasonis
+JEB00225,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus_B,Enterococcus_B faecium
+JEB00226,Bacteria,Fusobacteriota,Fusobacteriia,Fusobacteriales,Fusobacteriaceae,Fusobacterium,Fusobacterium animalis
+JEB00227,NA,NA,NA,NA,NA,NA,NA
+JEB00228,NA,NA,NA,NA,NA,NA,NA
+JEB00229,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Tannerellaceae,Parabacteroides,Parabacteroides distasonis
+JEB00230,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus_B,Enterococcus_B faecium
+JEB00231,Bacteria,Fusobacteriota,Fusobacteriia,Fusobacteriales,Fusobacteriaceae,Fusobacterium,Fusobacterium periodonticum_D
+JEB00232,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium piotii
+JEB00233,Bacteria,Bacillota,Bacilli,Lactobacillales,Lactobacillaceae,Lactobacillus,Lactobacillus gasseri
+JEB00234,Bacteria,Bacillota_A,Clostridia,Tissierellales,Peptoniphilaceae,Parvimonas,Parvimonas micra
+JEB00235,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus_B,Enterococcus_B faecium
+JEB00236,Bacteria,Fusobacteriota,Fusobacteriia,Fusobacteriales,Fusobacteriaceae,Fusobacterium,Fusobacterium vincentii
+JEB00237,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium piotii
+JEB00238,NA,NA,NA,NA,NA,NA,NA
+JEB00239,Bacteria,Bacillota_A,Clostridia,Tissierellales,Peptoniphilaceae,Parvimonas,Parvimonas sp000214475
+JEB00240,NA,NA,NA,NA,NA,NA,NA
+JEB00241,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Prevotella,Prevotella histicola
+JEB00242,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00243,NA,NA,NA,NA,NA,NA,NA
+JEB00244,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00245,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00246,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00247,Bacteria,Bacillota_A,Clostridia,Peptostreptococcales,Filifactoraceae,Peptoanaerobacter,Peptoanaerobacter margaretiae
+JEB00248,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Prevotella,Prevotella melaninogenica
+JEB00249,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00250,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00251,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium modestum
+JEB00252,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00253,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Arachnia,Arachnia propionica
+JEB00254,Bacteria,Bacillota_A,Clostridia,Peptostreptococcales,Peptostreptococcaceae,Peptostreptococcus,Peptostreptococcus russellii
+JEB00255,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Prevotella,Prevotella nigrescens
+JEB00256,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00257,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00258,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00259,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00260,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00261,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Porphyromonadaceae,Porphyromonas,Porphyromonas pasteri
+JEB00262,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Prevotella,Prevotella nigrescens
+JEB00263,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00264,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00265,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00266,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00267,Bacteria,Bacillota_C,Negativicutes,Selenomonadales,Selenomonadaceae,Centipeda,Centipeda noxia
+JEB00268,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Porphyromonadaceae,Porphyromonas,Porphyromonas sp000467855
+JEB00269,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Prevotella,Prevotella oralis
+JEB00270,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00271,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00272,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00273,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00274,Bacteria,Pseudomonadota,Gammaproteobacteria,Burkholderiales,Burkholderiaceae_A,Sutterella,Sutterella wadsworthensis
+JEB00275,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Prevotella,Prevotella amnii
+JEB00276,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Prevotella,Prevotella oris
+JEB00277,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Rikenellaceae,Alistipes,Alistipes finegoldii
+JEB00278,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium adolescentis
+JEB00279,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium adolescentis
+JEB00280,Bacteria,Bacillota_A,Clostridia,Clostridiales,Clostridiaceae,Sarcina,Sarcina perfringens
+JEB00281,Bacteria,Bacillota_C,Negativicutes,Veillonellales,Veillonellaceae,Veillonella,Veillonella montpellierensis
+JEB00282,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Prevotella,Prevotella bivia
+JEB00283,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Prevotella,Prevotella conceptionensis
+JEB00284,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Coriobacteriaceae,Collinsella,sp.
+JEB00285,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Blautia_A,Blautia_A obeum
+JEB00286,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides faecis
+JEB00287,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides xylanisolvens
+JEB00288,Bacteria,Bacillota_C,Negativicutes,Veillonellales,Veillonellaceae,Veillonella,Veillonella parvula_A
+JEB00289,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Prevotella,Prevotella bivia
+JEB00290,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Prevotella,Prevotella loescheii
+JEB00291,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium longum
+JEB00292,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides faecis
+JEB00293,Bacteria,Bacillota,Bacilli,Erysipelotrichales,Erysipelotrichaceae,Clostridium_AQ,Clostridium_AQ innocuum
+JEB00294,Bacteria,Bacillota_A,Clostridia,Oscillospirales,Ruminococcaceae,Ruminococcus_D,Ruminococcus_D bicirculans
+JEB00295,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Prevotella,Prevotella buccae
+JEB00296,NA,NA,NA,NA,NA,NA,NA
+JEB00297,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides cellulosilyticus
+JEB00298,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium adolescentis
+JEB00299,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides uniformis
+JEB00300,NA,NA,NA,NA,NA,NA,NA
+JEB00301,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Prevotella,Prevotella denticola
+JEB00302,NA,NA,NA,NA,NA,NA,NA
+JEB00303,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Tannerellaceae,Parabacteroides,Parabacteroides merdae
+JEB00304,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium adolescentis
+JEB00305,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium adolescentis
+JEB00306,Bacteria,Bacillota,Bacilli,Lactobacillales,Lactobacillaceae,Limosilactobacillus,Limosilactobacillus fermentum
+JEB00307,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Prevotella,Prevotella denticola
+JEB00308,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00309,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Dorea_A,Dorea_A longicatena
+JEB00310,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Dorea_A,Dorea_A longicatena
+JEB00311,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Coriobacteriaceae,Collinsella,Collinsella aerofaciens_G
+JEB00312,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Coriobacteriaceae,Collinsella,Collinsella aerofaciens_G
+JEB00313,NA,NA,NA,NA,NA,NA,NA
+JEB00314,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium longum
+JEB00315,Bacteria,Actinomycetota,Actinomycetia,Propionibacteriales,Propionibacteriaceae,Cutibacterium,Cutibacterium acnes
+JEB00316,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Phocaeicola,Phocaeicola vulgatus
+JEB00317,NA,NA,NA,NA,NA,NA,NA
+JEB00318,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00319,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00320,NA,NA,NA,NA,NA,NA,NA
+JEB00321,NA,NA,NA,NA,NA,NA,NA
+JEB00322,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Dorea_A,Dorea_A longicatena
+JEB00323,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Dorea_A,Dorea_A longicatena
+JEB00324,Bacteria,Bacillota,Bacilli,Staphylococcales,Staphylococcaceae,Staphylococcus,Staphylococcus aureus
+JEB00325,NA,NA,NA,NA,NA,NA,NA
+JEB00326,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Blautia_A,Blautia_A wexlerae
+JEB00327,Bacteria,Bacillota,Bacilli,Erysipelotrichales,Coprobacillaceae,Faecalibacillus,Faecalibacillus intestinalis
+JEB00328,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides faecis
+JEB00329,NA,NA,NA,NA,NA,NA,NA
+JEB00330,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides uniformis
+JEB00331,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides fragilis
+JEB00332,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides caccae
+JEB00333,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00334,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium pseudocatenulatum
+JEB00335,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Tannerellaceae,Parabacteroides,Parabacteroides goldsteinii
+JEB00336,NA,NA,NA,NA,NA,NA,NA
+JEB00337,Bacteria,Pseudomonadota,Gammaproteobacteria,Enterobacterales,Enterobacteriaceae,Escherichia,Escherichia coli
+JEB00338,Bacteria,Pseudomonadota,Gammaproteobacteria,Enterobacterales,Enterobacteriaceae,Escherichia,Escherichia coli
+JEB00339,NA,NA,NA,NA,NA,NA,NA
+JEB00340,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium pseudocatenulatum
+JEB00341,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium longum
+JEB00342,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Rikenellaceae,Alistipes,Alistipes sp900541585
+JEB00343,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Rikenellaceae,Alistipes,Alistipes onderdonkii
+JEB00344,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Rikenellaceae,Alistipes,Alistipes communis
+JEB00345,Bacteria,Bacillota,Bacilli,Lactobacillales,Lactobacillaceae,Lacticaseibacillus,Lacticaseibacillus paracasei
+JEB00346,NA,NA,NA,NA,NA,NA,Unclassified Bacteria
+JEB00347,NA,NA,NA,NA,NA,NA,NA
+JEB00348,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium longum
+JEB00349,NA,NA,NA,NA,NA,NA,NA
+JEB00350,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides caccae
+JEB00351,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides uniformis
+JEB00352,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides uniformis
+JEB00353,NA,NA,NA,NA,NA,NA,NA
+JEB00354,NA,NA,NA,NA,NA,NA,NA
+JEB00355,NA,NA,NA,NA,NA,NA,NA
+JEB00356,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides caccae
+JEB00357,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus_B,Enterococcus_B lactis
+JEB00358,Bacteria,Bacillota,Bacilli,Lactobacillales,Lactobacillaceae,Lacticaseibacillus,Lacticaseibacillus rhamnosus
+JEB00359,Bacteria,Bacillota,Bacilli,Erysipelotrichales,Erysipelotrichaceae,Holdemania,Holdemania filiformis
+JEB00360,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Marinifilaceae,Odoribacter,Odoribacter splanchnicus
+JEB00361,NA,NA,NA,NA,NA,NA,NA
+JEB00362,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Ruminococcus_B,Ruminococcus_B gnavus
+JEB00363,NA,NA,NA,NA,NA,NA,NA
+JEB00364,NA,NA,NA,NA,NA,NA,NA
+JEB00365,Bacteria,Bacillota_A,Clostridia,Peptostreptococcales,Peptostreptococcaceae,Clostridioides,Clostridioides difficile
+JEB00366,NA,NA,NA,NA,NA,NA,NA
+JEB00367,NA,NA,NA,NA,NA,NA,NA
+JEB00368,NA,NA,NA,NA,NA,NA,NA
+JEB00369,NA,NA,NA,NA,NA,NA,NA
+JEB00370,NA,NA,NA,NA,NA,NA,NA
+JEB00371,NA,NA,NA,NA,NA,NA,NA
+JEB00372,NA,NA,NA,NA,NA,NA,NA
+JEB00373,NA,NA,NA,NA,NA,NA,NA
+JEB00374,NA,NA,NA,NA,NA,NA,NA
+JEB00375,NA,NA,NA,NA,NA,NA,NA
+JEB00376,NA,NA,NA,NA,NA,NA,NA
+JEB00377,NA,NA,NA,NA,NA,NA,NA
+JEB00378,NA,NA,NA,NA,NA,NA,NA
+JEB00379,NA,NA,NA,NA,NA,NA,NA
+JEB00380,NA,NA,NA,NA,NA,NA,NA
+JEB00381,NA,NA,NA,NA,NA,NA,NA
+JEB00382,NA,NA,NA,NA,NA,NA,NA
+JEB00383,NA,NA,NA,NA,NA,NA,NA
+JEB00384,NA,NA,NA,NA,NA,NA,NA
+JEB00385,NA,NA,NA,NA,NA,NA,NA
+JEB00386,NA,NA,NA,NA,NA,NA,NA
+JEB00387,NA,NA,NA,NA,NA,NA,NA
+JEB00388,NA,NA,NA,NA,NA,NA,NA
+JEB00389,NA,NA,NA,NA,NA,NA,NA
+JEB00390,NA,NA,NA,NA,NA,NA,NA
+JEB00391,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides thetaiotaomicron
+JEB00392,NA,NA,NA,NA,NA,NA,NA
+JEB00393,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides ovatus
+JEB00394,Bacteria,Bacillota,Bacilli,Lactobacillales,Lactobacillaceae,Leuconostoc,Leuconostoc lactis
+JEB00395,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus_B,Enterococcus_B lactis
+JEB00396,Bacteria,Bacillota,Bacilli,Lactobacillales,Lactobacillaceae,Lacticaseibacillus,Lacticaseibacillus paracasei
+JEB00397,NA,NA,NA,NA,NA,NA,NA
+JEB00398,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus_B,Enterococcus_B hirae
+JEB00399,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus_B,Enterococcus_B durans
+JEB00400,NA,NA,NA,NA,NA,NA,NA
+JEB00401,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Lactonifactor,Lactonifactor sp009677585
+JEB00402,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus_A,Enterococcus_A raffinosus
+JEB00403,NA,NA,NA,NA,NA,NA,NA
+JEB00404,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides eggerthii
+JEB00405,Bacteria,Bacillota_A,Clostridia,Peptostreptococcales,Peptostreptococcaceae,Paraclostridium,Paraclostridium sordellii
+JEB00406,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Phocaeicola,Phocaeicola dorei
+JEB00407,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Tannerellaceae,Parabacteroides,Parabacteroides distasonis
+JEB00408,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides caccae
+JEB00409,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus_A,Enterococcus_A avium
+JEB00410,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides intestinalis
+JEB00411,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium adolescentis
+JEB00412,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Coriobacteriaceae,Collinsella,sp.
+JEB00413,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Sellimonas,Sellimonas intestinalis
+JEB00414,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium pseudocatenulatum
+JEB00415,Bacteria,Bacillota,Bacilli,Bacillales,Bacillaceae_G,Bacillus_A,Bacillus_A anthracis
+JEB00416,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium bifidum
+JEB00417,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium animalis
+JEB00418,Bacteria,Bacillota_C,Negativicutes,Veillonellales,Veillonellaceae,Veillonella,Veillonella parvula_A
+JEB00419,Bacteria,Bacillota,Bacilli,Erysipelotrichales,Erysipelotrichaceae,Clostridium_AQ,Clostridium_AQ innocuum
+JEB00420,Bacteria,Bacillota_A,Clostridia,Tissierellales,Peptoniphilaceae,Finegoldia,Finegoldia magna
+JEB00421,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Tannerellaceae,Parabacteroides,Parabacteroides goldsteinii
+JEB00422,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Coriobacteriaceae,Collinsella,Collinsella sp900754275
+JEB00423,Bacteria,Verrucomicrobiota,Verrucomicrobiae,Verrucomicrobiales,Akkermansiaceae,Akkermansia,Akkermansia muciniphila
+JEB00424,NA,NA,NA,NA,NA,NA,NA
+JEB00425,Bacteria,Pseudomonadota,Gammaproteobacteria,Enterobacterales,Enterobacteriaceae,Proteus,Proteus mirabilis
+JEB00426,NA,NA,NA,NA,NA,NA,NA
+JEB00427,Bacteria,Bacillota_A,Clostridia,Clostridiales,Clostridiaceae,Clostridium,Clostridium beijerinckii
+JEB00428,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides faecis
+JEB00429,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium catenulatum
+JEB00430,Bacteria,Pseudomonadota,Gammaproteobacteria,Burkholderiales,Burkholderiaceae_A,Parasutterella,Parasutterella excrementihominis
+JEB00431,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus_B,Enterococcus_B mundtii
+JEB00432,Bacteria,Bacillota,Bacilli,Lactobacillales,Lactobacillaceae,Lacticaseibacillus,Lacticaseibacillus rhamnosus
+JEB00433,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Rikenellaceae,Alistipes,Alistipes onderdonkii
+JEB00434,Bacteria,Pseudomonadota,Gammaproteobacteria,Enterobacterales,Enterobacteriaceae,Escherichia,Escherichia coli
+JEB00435,Bacteria,Verrucomicrobiota,Verrucomicrobiae,Verrucomicrobiales,Akkermansiaceae,Akkermansia,Akkermansia sp004167605
+JEB00436,Bacteria,Bacillota_A,Clostridia,Oscillospirales,Ruminococcaceae,Faecalibacterium,Faecalibacterium prausnitzii_D
+JEB00437,Bacteria,Bacillota_C,Negativicutes,Veillonellales,Veillonellaceae,Veillonella,Veillonella nakazawae
+JEB00438,Bacteria,Bacillota,Bacilli,Lactobacillales,Streptococcaceae,Streptococcus,Streptococcus parasanguinis_E
+JEB00439,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium dentium
+JEB00440,Bacteria,Bacillota,Bacilli,Lactobacillales,Enterococcaceae,Enterococcus,Enterococcus faecalis
+JEB00441,Bacteria,Pseudomonadota,Gammaproteobacteria,Enterobacterales,Enterobacteriaceae,Citrobacter_A,Citrobacter_A amalonaticus
+JEB00442,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Tannerellaceae,Parabacteroides,Parabacteroides merdae
+JEB00443,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Blautia_A,Blautia_A wexlerae
+JEB00444,NA,NA,NA,NA,NA,NA,NA
+JEB00445,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Muricomes,Muricomes contortus_B
+JEB00446,Bacteria,Bacillota_A,Clostridia,Oscillospirales,Ruminococcaceae,Bittarella,Bittarella massiliensis
+JEB00447,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Blautia_A,Blautia_A massiliensis
+JEB00448,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides fragilis
+JEB00449,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides stercoris
+JEB00450,NA,NA,NA,NA,NA,NA,NA
+JEB00451,Bacteria,Bacillota_C,Negativicutes,Veillonellales,Megasphaeraceae,Megasphaera,Megasphaera sp001546855
+JEB00452,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides finegoldii
+JEB00453,Bacteria,Bacillota,Bacilli,Lactobacillales,Streptococcaceae,Streptococcus,Streptococcus salivarius
+JEB00454,Bacteria,Bacillota_A,Clostridia,Oscillospirales,Ruminococcaceae,Faecalibacterium,Faecalibacterium prausnitzii
+JEB00455,Bacteria,Bacillota,Bacilli,Lactobacillales,Streptococcaceae,Streptococcus,Streptococcus sp004166885
+JEB00456,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Gordonibacter,Gordonibacter urolithinfaciens
+JEB00457,Bacteria,Bacillota_A,Clostridia,Lachnospirales,Lachnospiraceae,Mediterraneibacter,Mediterraneibacter torques
+JEB00458,NA,NA,NA,NA,NA,NA,NA
+JEB00459,NA,NA,NA,NA,NA,NA,NA
+JEB00460,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides uniformis
+JEB00461,NA,NA,NA,NA,NA,NA,NA
+JEB00462,NA,NA,NA,NA,NA,NA,NA
+JEB00463,NA,NA,NA,NA,NA,NA,NA
+JEB00464,Bacteria,Bacillota_A,Clostridia,Oscillospirales,Ruminococcaceae,Ruthenibacterium,Ruthenibacterium lactatiformans
+JEB00465,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides salyersiae
+JEB00466,Bacteria,Bacillota,Bacilli,Lactobacillales,Lactobacillaceae,Ligilactobacillus,Ligilactobacillus ruminis
+JEB00467,Bacteria,Actinomycetota,Actinomycetia,Actinomycetales,Bifidobacteriaceae,Bifidobacterium,Bifidobacterium longum
+JEB00468,Bacteria,Bacteroidota,Bacteroidia,Bacteroidales,Bacteroidaceae,Bacteroides,Bacteroides xylanisolvens
+JEB00469,NA,NA,NA,NA,NA,NA,NA
+JEB00470,NA,NA,NA,NA,NA,NA,NA
+JEB00471,NA,NA,NA,NA,NA,NA,NA
+JEB00472,NA,NA,NA,NA,NA,NA,NA
+JEB00473,NA,NA,NA,NA,NA,NA,NA
+JEB00474,NA,NA,NA,NA,NA,NA,NA
+JEB00475,NA,NA,NA,NA,NA,NA,NA
+JEB00476,NA,NA,NA,NA,NA,NA,NA
+JEB00477,NA,NA,NA,NA,NA,NA,NA
+JEB00478,NA,NA,NA,NA,NA,NA,NA
+JEB00479,NA,NA,NA,NA,NA,NA,NA
+JEB00480,NA,NA,NA,NA,NA,NA,NA
+JEB00481,NA,NA,NA,NA,NA,NA,NA
+JEB00482,NA,NA,NA,NA,NA,NA,NA
+JEB00483,NA,NA,NA,NA,NA,NA,NA
+JEB00484,Bacteria,Actinomycetota,Coriobacteriia,Coriobacteriales,Eggerthellaceae,Eggerthella,Eggerthella lenta
+JEB00485,NA,NA,NA,NA,NA,NA,NA
+JEB00486,NA,NA,NA,NA,NA,NA,NA
+JEB00487,NA,NA,NA,NA,NA,NA,NA
+JEB00488,NA,NA,NA,NA,NA,NA,NA
+JEB00489,NA,NA,NA,NA,NA,NA,NA
+JEB00490,NA,NA,NA,NA,NA,NA,NA
+JEB00491,NA,NA,NA,NA,NA,NA,NA
+JEB00492,NA,NA,NA,NA,NA,NA,NA
+JEB00493,NA,NA,NA,NA,NA,NA,NA
+JEB00494,NA,NA,NA,NA,NA,NA,NA
+JEB00495,NA,NA,NA,NA,NA,NA,NA
+JEB00496,NA,NA,NA,NA,NA,NA,NA
+JEB00497,NA,NA,NA,NA,NA,NA,NA
+JEB00498,NA,NA,NA,NA,NA,NA,NA
+JEB00499,NA,NA,NA,NA,NA,NA,NA
+JEB00500,NA,NA,NA,NA,NA,NA,NA
+JEB00501,NA,NA,NA,NA,NA,NA,NA
+JEB00502,NA,NA,NA,NA,NA,NA,NA
+JEB00503,NA,NA,NA,NA,NA,NA,NA
+JEB00504,NA,NA,NA,NA,NA,NA,NA
+JEB00505,NA,NA,NA,NA,NA,NA,NA
+JEB00506,NA,NA,NA,NA,NA,NA,NA
+JEB00507,NA,NA,NA,NA,NA,NA,NA
+JEB00508,NA,NA,NA,NA,NA,NA,NA
+JEB00509,NA,NA,NA,NA,NA,NA,NA
+JEB00510,NA,NA,NA,NA,NA,NA,NA
+JEB00511,NA,NA,NA,NA,NA,NA,NA
+JEB00512,NA,NA,NA,NA,NA,NA,NA
+JEB00513,NA,NA,NA,NA,NA,NA,NA
+JEB00514,NA,NA,NA,NA,NA,NA,NA
+JEB00515,NA,NA,NA,NA,NA,NA,NA
+JEB00516,NA,NA,NA,NA,NA,NA,NA
+JEB00517,NA,NA,NA,NA,NA,NA,NA
+JEB00518,NA,NA,NA,NA,NA,NA,NA
+JEB00519,NA,NA,NA,NA,NA,NA,NA
+JEB00520,NA,NA,NA,NA,NA,NA,NA
+JEB00521,NA,NA,NA,NA,NA,NA,NA
+JEB00522,NA,NA,NA,NA,NA,NA,NA
+JEB00523,NA,NA,NA,NA,NA,NA,NA
+JEB00524,NA,NA,NA,NA,NA,NA,NA
+JEB00525,NA,NA,NA,NA,NA,NA,NA
+JEB00526,NA,NA,NA,NA,NA,NA,NA
+JEB00527,NA,NA,NA,NA,NA,NA,NA
+JEB00528,NA,NA,NA,NA,NA,NA,NA
+JEB00529,NA,NA,NA,NA,NA,NA,NA
+JEB00530,NA,NA,NA,NA,NA,NA,NA
+JEB00531,NA,NA,NA,NA,NA,NA,NA
+JEB00532,NA,NA,NA,NA,NA,NA,NA
+JEB00533,NA,NA,NA,NA,NA,NA,NA
+JEB00534,NA,NA,NA,NA,NA,NA,NA
+JEB00535,NA,NA,NA,NA,NA,NA,NA
+JEB00536,NA,NA,NA,NA,NA,NA,NA
+JEB00537,NA,NA,NA,NA,NA,NA,NA
+JEB00538,NA,NA,NA,NA,NA,NA,NA
+JEB00539,NA,NA,NA,NA,NA,NA,NA
+JEB00540,NA,NA,NA,NA,NA,NA,NA
+JEB00541,NA,NA,NA,NA,NA,NA,NA
+JEB00542,NA,NA,NA,NA,NA,NA,NA
+JEB00543,NA,NA,NA,NA,NA,NA,NA
+JEB00544,NA,NA,NA,NA,NA,NA,NA
+JEB00545,NA,NA,NA,NA,NA,NA,NA
+JEB00546,NA,NA,NA,NA,NA,NA,NA
+JEB00547,NA,NA,NA,NA,NA,NA,NA
+JEB00548,NA,NA,NA,NA,NA,NA,NA
+JEB00549,NA,NA,NA,NA,NA,NA,NA
+JEB00550,NA,NA,NA,NA,NA,NA,NA
+JEB00551,NA,NA,NA,NA,NA,NA,NA
+JEB00552,NA,NA,NA,NA,NA,NA,NA
+JEB00553,NA,NA,NA,NA,NA,NA,NA
+JEB00554,NA,NA,NA,NA,NA,NA,NA
+JEB00555,NA,NA,NA,NA,NA,NA,NA
+JEB00556,NA,NA,NA,NA,NA,NA,NA
+JEB00557,NA,NA,NA,NA,NA,NA,NA
+JEB00558,NA,NA,NA,NA,NA,NA,NA
+JEB00559,NA,NA,NA,NA,NA,NA,NA
+JEB00560,NA,NA,NA,NA,NA,NA,NA
+JEB00561,NA,NA,NA,NA,NA,NA,NA
+JEB00562,NA,NA,NA,NA,NA,NA,NA
+JEB00563,NA,NA,NA,NA,NA,NA,NA
+JEB00564,NA,NA,NA,NA,NA,NA,NA
+JEB00565,NA,NA,NA,NA,NA,NA,NA
+JEB00566,NA,NA,NA,NA,NA,NA,NA
+JEB00567,NA,NA,NA,NA,NA,NA,NA
+JEB00568,NA,NA,NA,NA,NA,NA,NA
+JEB00569,NA,NA,NA,NA,NA,NA,NA
+JEB00570,NA,NA,NA,NA,NA,NA,NA
+JEB00571,NA,NA,NA,NA,NA,NA,NA
+JEB00572,NA,NA,NA,NA,NA,NA,NA
+JEB00573,NA,NA,NA,NA,NA,NA,NA
+JEB00574,NA,NA,NA,NA,NA,NA,NA
+JEB00575,NA,NA,NA,NA,NA,NA,NA
+JEB00576,NA,NA,NA,NA,NA,NA,NA
+JEB00577,NA,NA,NA,NA,NA,NA,NA
+JEB00578,NA,NA,NA,NA,NA,NA,NA
+JEB00579,NA,NA,NA,NA,NA,NA,NA
+JEB00580,NA,NA,NA,NA,NA,NA,NA
+JEB00581,NA,NA,NA,NA,NA,NA,NA
+JEB00582,NA,NA,NA,NA,NA,NA,NA
+JEB00583,NA,NA,NA,NA,NA,NA,NA
+JEB00584,NA,NA,NA,NA,NA,NA,NA
+JEB00585,NA,NA,NA,NA,NA,NA,NA
+JEB00586,NA,NA,NA,NA,NA,NA,NA
+JEB00587,NA,NA,NA,NA,NA,NA,NA
+JEB00588,NA,NA,NA,NA,NA,NA,NA
+JEB00589,NA,NA,NA,NA,NA,NA,NA
+JEB00590,NA,NA,NA,NA,NA,NA,NA
+JEB00591,NA,NA,NA,NA,NA,NA,NA
+JEB00592,NA,NA,NA,NA,NA,NA,NA
+JEB00593,NA,NA,NA,NA,NA,NA,NA
+JEB00594,NA,NA,NA,NA,NA,NA,NA
+JEB00595,NA,NA,NA,NA,NA,NA,NA
+JEB00596,NA,NA,NA,NA,NA,NA,NA
+JEB00597,NA,NA,NA,NA,NA,NA,NA
+JEB00598,NA,NA,NA,NA,NA,NA,NA
+JEB00599,NA,NA,NA,NA,NA,NA,NA
+JEB00600,NA,NA,NA,NA,NA,NA,NA
+JEB00601,NA,NA,NA,NA,NA,NA,NA
+JEB00602,NA,NA,NA,NA,NA,NA,NA
+JEB00603,NA,NA,NA,NA,NA,NA,NA
+JEB00604,NA,NA,NA,NA,NA,NA,NA
+JEB00605,NA,NA,NA,NA,NA,NA,NA
+JEB00606,NA,NA,NA,NA,NA,NA,NA
+JEB00607,NA,NA,NA,NA,NA,NA,NA
+JEB00608,NA,NA,NA,NA,NA,NA,NA
+JEB00609,NA,NA,NA,NA,NA,NA,NA
+JEB00610,NA,NA,NA,NA,NA,NA,NA
+JEB00611,NA,NA,NA,NA,NA,NA,NA
+JEB00612,NA,NA,NA,NA,NA,NA,NA
+JEB00613,NA,NA,NA,NA,NA,NA,NA
+JEB00614,NA,NA,NA,NA,NA,NA,NA
+JEB00615,NA,NA,NA,NA,NA,NA,NA
+JEB00616,NA,NA,NA,NA,NA,NA,NA
+JEB00617,NA,NA,NA,NA,NA,NA,NA
+JEB00618,NA,NA,NA,NA,NA,NA,NA
+JEB00619,NA,NA,NA,NA,NA,NA,NA
+JEB00620,NA,NA,NA,NA,NA,NA,NA
+JEB00621,NA,NA,NA,NA,NA,NA,NA
+JEB00622,NA,NA,NA,NA,NA,NA,NA
+JEB00623,NA,NA,NA,NA,NA,NA,NA
+JEB00624,NA,NA,NA,NA,NA,NA,NA
+JEB00625,NA,NA,NA,NA,NA,NA,NA
+JEB00626,NA,NA,NA,NA,NA,NA,NA
+JEB00627,NA,NA,NA,NA,NA,NA,NA
+JEB00628,NA,NA,NA,NA,NA,NA,NA
+JEB00629,NA,NA,NA,NA,NA,NA,NA
+JEB00630,NA,NA,NA,NA,NA,NA,NA
+JEB00631,NA,NA,NA,NA,NA,NA,NA
+JEB00632,NA,NA,NA,NA,NA,NA,NA
+JEB00633,NA,NA,NA,NA,NA,NA,NA
+JEB00634,NA,NA,NA,NA,NA,NA,NA
+JEB00635,NA,NA,NA,NA,NA,NA,NA
+JEB00636,NA,NA,NA,NA,NA,NA,NA
+JEB00637,NA,NA,NA,NA,NA,NA,NA
+JEB00638,NA,NA,NA,NA,NA,NA,NA
+JEB00639,NA,NA,NA,NA,NA,NA,NA
+JEB00640,NA,NA,NA,NA,NA,NA,NA
+JEB00641,NA,NA,NA,NA,NA,NA,NA
+JEB00642,NA,NA,NA,NA,NA,NA,NA
+JEB00643,NA,NA,NA,NA,NA,NA,NA
+JEB00644,NA,NA,NA,NA,NA,NA,NA
+JEB00645,NA,NA,NA,NA,NA,NA,NA
+JEB00646,NA,NA,NA,NA,NA,NA,NA
+JEB00647,NA,NA,NA,NA,NA,NA,NA
+JEB00648,NA,NA,NA,NA,NA,NA,NA

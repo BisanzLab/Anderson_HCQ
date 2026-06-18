@@ -1,0 +1,1936 @@
+---
+title: "BZH08 and BZH64 fecal samples from initial Mouse PK"
+author: "Ben Anderson"
+date: '`r format(Sys.time(), "%Y-%m-%d %H:%M")`'
+output: 
+  html_document:
+    code_folding: show
+    theme: cerulean
+    number_sections: true
+    highlight: monochrome
+    fig_width: 7
+    fig_height: 4
+    toc: true
+    toc_float: true
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning=FALSE, message=F)
+```
+
+# Background
+
+## Purpose
+
+This experiment was a preliminary mouse experiment to assess how the microbiome composition changed after treatment with either Hydroxychloroquine or Artemisinin. This was done in gnotobiotic mice colonized with either BZH08 or BZH64. 
+
+## Experimental Methods
+
+See page 117 of lab notebook 1 for mouse experiment details (~10/20/2022 - 11/1/2022) details and pages 119 - 127 for details on DNA extraction and library prep steps (12/13/2022 - 1/20/2022). 
+
+## Notes
+
+This was preformed in the gnotobiotic isolators and extraction was done in lab using the zymoprep kits. The initial analysis is found in the above folder. 
+
+------------------------------------------------------------------------
+
+# R Setup
+
+## Libraries
+
+Load your libraries here. Version information for writing manuscripts will be included below:
+
+```{r}
+library(tidyverse)
+library(readxl)
+library(qiime2R)
+library(vegan)
+library(phyloseq)
+library(ggtree)
+library(ape)
+library(ALDEx2)
+library(UpSetR)
+library(lme4)
+
+# This R project defaults to the directory of the old analysis, this code changes it to the new analysis if needed. 
+if (getwd() != "/home/bda5161/MiSeq_Analysis/20Jan2023_MalariaMouse/new_analysis") {
+  # sets working directory to new analysis folder
+  setwd("/home/bda5161/MiSeq_Analysis/20Jan2023_MalariaMouse/new_analysis")
+} else {
+  # prints working directory
+  getwd()
+}
+
+dir.create("figures") # this will create a folder for figures/output that might be necessary
+theme_set(theme_q2r()) # this will ensure that figures are stored with appropriate fonts/aesthetics
+```
+
+## Color Palette
+
+```{r}
+plot_colors <- list()
+plot_colors$Phylum_colors <- c("Pseudomonadota" = "aquamarine3","Actinomycetota" = "firebrick","Bacteroidota" = "olivedrab","Verrucomicrobiota" = "gold","Bacillota_A" = "darkorchid","Bacillota" = "steelblue2","Bacillota_C" = "darkblue","Fusobacteriota" = "darkorange","Spirochaetota" = "chartreuse2")
+plot_colors$Drug_colors <- c("ART" = "#F3766E", "HCQ" = "#f68b22","Veh" = "#67328F")
+```
+
+## Citation Information
+
+This will be automatically generated based on the libraries loaded.
+
+```{R}
+packages_in_use <- c( sessionInfo()$basePkgs, names( sessionInfo()$loadedOnly ) )
+lapply( X=packages_in_use, FUN=citation) %>%
+  print()
+```
+
+## Functions
+
+### Create Distance Matrices
+
+```{r}
+
+make_distance <- function(asv_table, asv_tree) {
+
+dists<-list()
+
+sub_sampled_prop_table <- asv_table %>% subsample_table() %>% make_proportion()
+filtered_asv_tree <- ape::drop.tip(asv_tree, asv_tree$tip.label[!asv_tree$tip.label %in% rownames(asv_table)])
+
+
+dists$CLR_euclidean<- asv_table %>% make_clr() %>% t() %>% dist(method="euclidean")
+
+dists$Bray_Curtis<- sub_sampled_prop_table %>% t() %>% vegdist(., method="bray")
+
+dists$JSD<- sub_sampled_prop_table %>% otu_table(., taxa_are_rows = TRUE) %>% phyloseq() %>% phyloseq::distance(., method="jsd")
+
+dists$Weighted_UniFrac<- sub_sampled_prop_table %>% otu_table(., taxa_are_rows = TRUE) %>% phyloseq(., asv_tree) %>% UniFrac(weighted=TRUE)
+
+dists$Unweighted_UniFrac<- sub_sampled_prop_table %>% otu_table(., taxa_are_rows = TRUE) %>% phyloseq(., asv_tree) %>% UniFrac(weighted=FALSE)
+
+return(dists)
+}
+
+```
+
+### Create Variance Table
+
+```{r}
+make_varexp <- function(pcoa_list) {
+lapply(names(pcoa_list), function(x){
+  tmp<-
+  pcoa_list[[x]]$values %>%
+    as.data.frame() %>%
+    mutate(PC=1:nrow(.)) %>%
+    mutate(Metric=x)
+  
+  if(grepl("euclid", x)){
+    tmp %>% dplyr::select(Metric, PC, VarianceExplained=Relative_eig) %>% return()
+  } else {
+      tmp %>% dplyr::select(Metric, PC, VarianceExplained=Rel_corr_eig) %>% return()
+    }
+} ) %>%
+  do.call(bind_rows, .) %>%
+  mutate(VarianceExplained=VarianceExplained*100) %>%
+  group_by(Metric) %>%
+  mutate(CumulativeVarianceExplained=cumsum(VarianceExplained)) %>%
+  filter(PC<10)
+}
+
+```
+
+### Create Formated PCA Data
+
+```{r}
+format_pca_data <- function(pcoa_list, metadata) {
+  lapply(names(pcoa_list), function(x){
+  pcoa_list[[x]]$vectors %>%
+    as.data.frame() %>%
+    rownames_to_column("SampleID") %>%
+    dplyr::select(SampleID, PC1=Axis.1, PC2=Axis.2) %>%
+    mutate(Metric=x)
+}) %>%
+  do.call(bind_rows, .) %>%
+  left_join(metadata)
+}
+```
+
+### Check fit for lmer test of ASVs
+
+```{r}
+
+check_fit <- function(fit){
+    tmp<-
+    summary(fit) %>%
+    coef() %>%
+    as.data.frame() %>%
+    rownames_to_column("term") %>%
+    dplyr::select(Term=1, Estimate=2, STDErr=3, DF=4, Tvalue=5, Pvalue=6)
+  if(!lme4::isSingular(fit)){tmp$GoodFit=TRUE} else {tmp$GoodFit=FALSE}
+  return(tmp)
+  } # return NA if singular fit
+
+```
+
+------------------------------------------------------------------------
+
+# Data Import
+
+Load in sequencing data from the Sequencing folder on the shared data folder. As well as the metadata for my samples saved in my folder.
+
+```{r read_in_data}
+asv_table <- read_qza("data/ASV_table.qza")$data
+asv_taxonomy<-read_tsv("data/ASV_d2taxonomy.txt")
+asv_tree <-read_qza("data/ASV_denovotree.qza")$data
+
+# Sample metadata
+metadata<- read_csv("metadata/20Jan2022_MalariaMouse_metadata.csv") %>% dplyr::select(-Plate)  %>%
+  full_join(
+    data.frame(Counts=colSums(asv_table)) %>% rownames_to_column("SampleID")
+  ) %>% 
+  dplyr::rename(Sample_Type = Sampletype) %>% 
+  mutate(ID = paste(Mouse,Donor,Drug,sep = "_")) %>% 
+  mutate(experiment_day = Day - 3) %>% 
+  mutate(experiment_day_zero = pmax(Day - 3, 0)) %>% # Subtracts 3 from Day and then sets the min value to 0, to be used for lmer test
+  mutate(Donor_Drug = paste0(Donor,"_",Drug))
+
+interactive_table(metadata)
+
+# Tracking Sheet
+plate_layout <- lapply(seq(1:6), function(x){
+read_excel("metadata/MouseMalaria_TrackingSheet.xlsx", skip=1 + (10*(x-1)), n_max = 8) %>% 
+  dplyr::rename(Row = 1) %>% 
+  pivot_longer(!Row, names_to = "Column", values_to = "SampleID") %>%
+  mutate(Column=as.numeric(Column)) %>% 
+  mutate(Plate = x)
+
+}) %>% 
+  do.call(rbind, .)
+```
+
+------------------------------------------------------------------------
+
+# QC
+
+## Taxonomic Information
+
+This gives a rough idea of what taxonomic information is available for the ASVs.
+
+```{r breakdownoftaxonomyinformation}
+asv_taxonomy %>%
+  dplyr::select(-ASV, -Sequence) %>%
+  apply(., MARGIN=2, function(x) sum(!is.na(x))/nrow(asv_taxonomy)*100) %>% 
+  as.data.frame() %>% 
+  dplyr::rename(Percent_Called = 1)
+```
+
+Here I just want to get an idea of how many reads there are in my samples, as well as the average number of reads. I am also checking to see which samples have abnormally low reads as we may want to exclude these from our analysis.
+
+```{r asvinformation1}
+
+data.frame(Metric = c("Total Reads", "Average Reads", "Median Reads"), Number = c(sum(asv_table), (colSums(asv_table) %>% mean()), (colSums(asv_table) %>% median())))
+
+```
+
+## Samples by Counts
+
+```{r asvinformation2}
+colSums(asv_table) %>% 
+  as.data.frame() %>% 
+  rownames_to_column("SampleID") %>% 
+  dplyr::rename(Counts = 2) %>% 
+  interactive_table()
+```
+
+There are quite a few samples that have under 10,000 reads. These should be excluded so as to not skew the results. 
+
+## Checking that metadata and table match.
+
+```{r checkmetadatavsasv_table}
+asv_table %>% 
+  as_tibble() %>% 
+  rownames_to_column("FeatureID") %>%
+  pivot_longer(!FeatureID, names_to = "SampleID", values_to = "Counts") %>%
+  filter(!SampleID %in% metadata$SampleID) %>%
+  distinct() %>%
+  pull()
+```
+
+Good they all match
+
+## Reads Per Plate
+
+```{r}
+plate_layout <- plate_layout %>% left_join(metadata)
+
+plate_layout %>% 
+  group_by(Plate) %>% 
+  summarise(Total_Reads = sum(na.omit(Counts)), Mean_Reads = mean(na.omit(Counts)), Median_Reads = median(na.omit(Counts)))
+```
+
+## Reads Heatmap
+
+```{r, results='hide',fig.keep='all'}
+lapply(seq(1:6), function(x) {
+plate_layout %>% 
+  mutate(Row=factor(Row, levels=rev(LETTERS))) %>%
+  mutate(Column = factor(Column, levels=(seq(1:12)))) %>% 
+  filter(Plate == x) %>% 
+  ggplot(aes(x=Column, y=Row, fill=Counts)) +
+  geom_tile() +
+  geom_text(aes(label=paste0(SampleID, "\n", Counts)), color="white", size=2) +
+  ggtitle(paste0("Plate ", x," Number of Reads")) +
+  theme(legend.position="none")
+})
+
+```
+
+Parts of Plate 5 look very poor, such as column 12. Not sure what is going on there. 
+
+## Distribution of reads by sample type
+
+```{r}
+# quick QC bar plot
+metadata %>% 
+  ggplot(aes(x= Sample_Type, y = Counts, fill = Sample_Type)) + 
+  stat_summary(fun = "mean", geom = "bar") +
+  geom_point(shape = 21)
+
+```
+
+------------------------------------------------------------------------
+
+# Data Processing
+
+
+## Remove Blank Samples
+
+We need to remove the blanks as they will not be needed for the next steps of the data processing
+
+```{r}
+filtered_metadata <- metadata %>% 
+  filter(!Sample_Type %in% c("ExtCon","Blank","NTC"))
+```
+
+## Filtering ASV table
+
+It may also make sense to remove samples that have very low counts as these are really harming downstream analysis as they drastically reduce the number of counts being analyzed as a few samples have ~ 1000 counts.
+
+```{r}
+metadata %>% filter(Counts < 10000) %>% print()
+
+okay_samples <- metadata %>% filter(Counts > 10000) %>% pull(SampleID)
+
+filtered_metadata <- filtered_metadata %>%
+  filter(SampleID %in% okay_samples)
+```
+
+## Remove Resequenced Samples
+
+```{r remove_repeats}
+redos <- filtered_metadata %>% filter(Sample_Type == "Experiment" &
+                                        Rep == "Rep2") %>% dplyr::select(SampleID, Counts) %>% mutate(rep1sample = gsub("_Redo", replacement = "", SampleID)) %>% pull(rep1sample)
+
+filtered_metadata <- filtered_metadata %>% filter(!SampleID %in% redos)
+```
+
+This removes ASVs that are in fewer than one ASVs with fewer than 1 read, essentially removing ASVs that were only present in the Blanks, ExtCon, or NTC.
+
+```{r}
+filtered_asv_table <- asv_table[, filtered_metadata$SampleID] %>% filter_features(minsamples = 1, minreads = 1)
+filtered_asv_taxonomy <- asv_taxonomy %>% filter(ASV %in% rownames(filtered_asv_table))
+filtered_asv_tree <- ape::drop.tip(asv_tree, asv_tree$tip.label[!asv_tree$tip.label %in% filtered_asv_taxonomy$ASV])
+```
+
+Next we will remove any ASVs that are not assigned a Phylum as these are likely to be sequencing artifacts, which is none of them.I'll just leave this code in for future runs as it is a good practice to do, but not needed here.
+
+```{r}
+filtered_asv_taxonomy<-filtered_asv_taxonomy %>% filter(!is.na(Phylum))
+filtered_asv_table<-filtered_asv_table[filtered_asv_taxonomy$ASV,]
+filtered_asv_tree<-ape::drop.tip(filtered_asv_tree, filtered_asv_tree$tip.label[!filtered_asv_tree$tip.label %in% filtered_asv_taxonomy$ASV])
+```
+
+## Generate Alpha Diversity Metrics
+
+This generates the alpha diversity metrics of Obs_ASVs, Phylogenetic diversity, and Shannon.
+
+```{r}
+alpha_diversity<-
+  filtered_asv_table %>% subsample_table() %>% make_proportion() %>% t() %>% picante::pd(., filtered_asv_tree) %>% as.data.frame() %>% rownames_to_column("SampleID") %>%
+  full_join(
+    filtered_asv_table %>% subsample_table() %>% make_proportion() %>% t() %>% vegan::diversity(index="shannon") %>% data.frame(Shannon=.) %>% rownames_to_column("SampleID") 
+  ) %>%
+  dplyr::rename(Phylogenetic_Diversity=PD, Obs_ASVs=SR) %>% 
+  pivot_longer(!SampleID, names_to = "Metric", values_to = "Diversity") %>%
+  left_join(metadata)
+
+alpha_diversity_baseline <- alpha_diversity %>% 
+  filter(Day %in% c(1,2,3)) %>% 
+  group_by(Donor, Drug, Mouse, Metric) %>% 
+  summarize(baseline = mean(Diversity))
+
+alpha_diversity <- alpha_diversity %>% 
+  left_join(alpha_diversity_baseline) %>% 
+  mutate(change_diversity = Diversity/baseline*100) %>% 
+  mutate(delta_diversity = Diversity - baseline) %>% 
+  mutate(ID = paste(Mouse,Donor,Drug,sep = "_")) %>% 
+  mutate(experiment_day = Day - 3) %>% 
+  mutate(experiment_day_zero = pmax(Day - 3, 0)) %>% # Subtracts 3 from Day and then sets the min value to 0, to be used for lmer test
+  mutate(Donor_Drug = paste0(Donor,"_",Drug))
+
+interactive_table(alpha_diversity)
+```
+
+## Generate Sample Groups
+
+```{r}
+donor_samples <- filtered_metadata %>% 
+  filter(Sample_Type == "Donor")
+
+BZH08_samples <- filtered_metadata %>% 
+  filter(Donor == "BZH08")
+
+BZH64_samples <- filtered_metadata %>% 
+  filter(Donor == "BZH64")
+
+ART_Samples <- filtered_metadata %>% 
+  filter(Drug == "ART")
+
+HCQ_Samples <- filtered_metadata %>% 
+  filter(Drug == "HCQ")
+
+Veh_Samples <- filtered_metadata %>% 
+  filter(Drug == "Veh")
+```
+
+------------------------------------------------------------------------
+
+# Analysis
+
+## Alpha Diversity
+
+### Alpha Diversity Over Time
+
+```{r}
+
+alpha_diversity  %>% 
+  filter(Metric == "Shannon") %>% 
+  filter(Sample_Type == "Experiment") %>% 
+  mutate(Drug = factor(Drug, levels = c("Veh","HCQ"))) %>% 
+  ggplot(aes(x=experiment_day, y=Diversity)) +
+  geom_rect(aes(xmin=0.5,
+                  xmax = Inf,
+                  ymin = -Inf,
+                  ymax = Inf), fill = 'gray90', color = 'gray90') +
+  scale_fill_viridis_d() +
+  scale_color_viridis_d() +
+  stat_summary(geom = "ribbon",alpha = 0.7,aes(group = Drug, fill = Drug)) +
+  geom_point(aes(color = Drug)) +
+  geom_line(aes(group = ID, color = Drug)) +
+  ylab("Shannon") +
+  xlab("Experiment Days") +
+  scale_x_continuous(breaks = seq(-3, 7, by = 1)) + # Adds in the x axis labels from Day -3 to 7 with intervals of 1
+  facet_wrap(~Donor)
+
+
+
+alpha_diversity  %>% 
+  filter(Metric == "Phylogenetic_Diversity") %>% 
+  filter(Sample_Type == "Experiment") %>% 
+  mutate(Drug = factor(Drug, levels = c("Veh","HCQ"))) %>% 
+  ggplot(aes(x=experiment_day, y=Diversity)) +
+  geom_rect(aes(xmin=0.5,
+                  xmax = Inf,
+                  ymin = -Inf,
+                  ymax = Inf), fill = 'gray90', color = 'gray90') +
+  scale_fill_viridis_d() +
+  scale_color_viridis_d() +
+  stat_summary(geom = "ribbon",alpha = 0.7,aes(group = Drug, fill = Drug)) +
+  geom_point(aes(color = Drug)) +
+  geom_line(aes(group = ID, color = Drug)) +
+  ylab("Phylogenetic Diversity") +
+  xlab("Experiment Days") +
+  scale_x_continuous(breaks = seq(-3, 7, by = 1)) + # Adds in the x axis labels from Day -3 to 7 with intervals of 1
+  facet_wrap(~Donor)
+
+alpha_diversity  %>% 
+  filter(Metric == "Obs_ASVs") %>% 
+  filter(Sample_Type == "Experiment") %>% 
+  mutate(Drug = factor(Drug, levels = c("Veh","HCQ"))) %>% 
+  ggplot(aes(x=experiment_day, y=Diversity)) +
+  geom_rect(aes(xmin=0.5,
+                  xmax = Inf,
+                  ymin = -Inf,
+                  ymax = Inf), fill = 'gray90', color = 'gray90') +
+  scale_fill_viridis_d() +
+  scale_color_viridis_d() +
+  stat_summary(geom = "ribbon",alpha = 0.7,aes(group = Drug, fill = Drug)) +
+  geom_point(aes(color = Drug)) +
+  geom_line(aes(group = ID, color = Drug)) +
+  ylab("Observed ASVs") +
+  xlab("Experiment Days") +
+  scale_x_continuous(breaks = seq(-3, 7, by = 1)) + # Adds in the x axis labels from Day -3 to 7 with intervals of 1
+  facet_wrap(~Donor)
+
+```
+
+The major problem here is that the baseline samples (days -2 -> 0) are not the same between groups for BZH08. This makes the analysis a little awkward as it means that the starting conditions were different. 
+
+### Percentage Change in Alpha Diversity Over time (from baseline)
+
+```{r}
+lapply(unique(alpha_diversity$Metric), function(x){
+p <-  alpha_diversity  %>% 
+  filter(Sample_Type == "Experiment" & Metric == x) %>% 
+  arrange(Day) %>%
+  mutate(Drug = factor(Drug, levels = c("Veh","HCQ"))) %>% 
+ggplot(aes(x=experiment_day, y=change_diversity)) +
+  geom_rect(aes(xmin=0.5,
+                  xmax = Inf,
+                  ymin = -Inf,
+                  ymax = Inf), fill = 'gray90', color = 'gray90') +
+  scale_fill_viridis_d() +
+  scale_color_viridis_d() +
+  stat_summary(geom = "ribbon", alpha = 0.7,aes(group = Drug, fill = Drug)) +
+  # geom_point(aes(color = Drug)) +
+  # geom_line(aes(group = ID, color = Drug)) +
+  ylab(paste0("Percent of Baseline: ", x)) +
+  xlab("Experiment Days") +
+  scale_x_continuous(breaks = seq(-3, 7, by = 1)) +
+  facet_wrap(~Donor)
+  # ggsave(paste0("Figures/change_in_",x,".pdf"),width=10, height=5, useDingbats=F)
+print(p)
+})
+```
+
+
+### Delta Obs ASVs (from baseline)
+
+```{r}
+alpha_diversity  %>% 
+  filter(Sample_Type == "Experiment" & Metric == "Obs_ASVs") %>% 
+  arrange(Day) %>%
+  mutate(Drug = factor(Drug, levels = c("Veh","HCQ"))) %>% 
+  filter(Drug %in% c("Veh","HCQ")) %>% 
+ggplot(aes(x=experiment_day, y=delta_diversity, group = Drug)) +
+  geom_rect(aes(xmin=0.5,
+                  xmax = Inf,
+                  ymin = -Inf,
+                  ymax = Inf), fill = 'gray90', color = 'gray90') +
+  scale_fill_viridis_d() +
+  scale_color_viridis_d() +
+  stat_summary(geom = "line", aes(color = Drug), show.legend = FALSE) +
+  stat_summary(geom = "errorbar", width = 0, aes(color = Drug), show.legend = FALSE) +
+  # geom_point(aes(color = Drug)) +
+  # geom_line(aes(group = ID, color = Drug)) +
+  ylab(paste0("Delta Observed ASVs")) +
+  xlab("Experiment Days") +
+  scale_x_continuous(breaks = seq(-3, 7, by = 1)) +
+  theme_q2r() +
+  facet_wrap(~Donor) +
+  scale_color_manual(values = plot_colors$Drug_colors)
+
+```
+  
+#### lmer Change in ASVs
+
+```{r}  
+
+model_values <- map(c("BZH08","BZH64"), function(x) {
+
+  data_temp <- alpha_diversity %>%
+    mutate(Drug = factor(Drug, levels = c("Veh", "HCQ"))) %>%
+    filter(Metric == "Obs_ASVs") %>%
+    filter(Donor == x)
+  
+  glmer
+  
+fit <- lmerTest::lmer(diversity ~ Drug:experiment_day_zero + experiment_day_zero + (1 | ID), data = data_temp, family = "poisson")
+
+temp <- summary(fit)$coefficients %>%
+  as.data.frame() %>%
+  rownames_to_column("Term") %>%
+  as_tibble() %>%
+  mutate(AIC = AIC(fit)) %>% #pu
+  mutate(Metric = "delta_ASVs") %>%
+  mutate(Donor = x) %>%
+  dplyr::select(
+  Metric, Donor, Term, AIC, Estimate, SE = `Std. Error`, Pvalue = `Pr(>|t|)`) %>% 
+  mutate(FDR = p.adjust(Pvalue, method = "BH"))
+  }) %>% do.call(rbind, .)  
+
+interactive_table(model_values)
+
+```
+
+
+
+
+### Delta Obs ASVs (from previous day)
+
+```{r}
+delta_obs_asvs <- alpha_diversity %>%
+  filter(Sample_Type == "Experiment" & Metric == "Obs_ASVs") %>% 
+  group_by(ID) %>% 
+  arrange(Day) %>% 
+  mutate(diff = Diversity -lag(Diversity, default = first(Diversity)))
+
+
+
+
+delta_obs_asvs  %>% 
+  arrange(Day) %>%
+  mutate(Drug = factor(Drug, levels = c("Veh","HCQ"))) %>% 
+ggplot(aes(x=experiment_day, y=diff)) +
+  geom_rect(aes(xmin=0.5,
+                  xmax = Inf,
+                  ymin = -Inf,
+                  ymax = Inf), fill = 'gray90', color = 'gray90') +
+  scale_fill_viridis_d() +
+  scale_color_viridis_d() +
+  stat_summary(geom = "ribbon", alpha = 0.7,aes(group = Drug, fill = Drug)) +
+  # geom_point(aes(color = Drug)) +
+  # geom_line(aes(group = ID, color = Drug)) +
+  ylab(paste0("Delta Observed ASVs")) +
+  xlab("Experiment Days") +
+  scale_x_continuous(breaks = seq(-3, 7, by = 1)) +
+  facet_wrap(~Donor)
+  # ggsave("Figures/delta_Obs_ASVs_perday.pdf",width=10, height=5, useDingbats=F)
+
+
+
+
+```
+
+## Beta Diversity
+
+### All Samples
+
+```{r}
+
+# set name for figures
+sample_name <- "all_samples"
+
+# set input asv table
+input_asv_table <- filtered_asv_table
+
+# creates distance matrices
+distance_list <- make_distance(filtered_asv_table, asv_tree)
+
+# creates pcoa data from distance matrix
+pcoa_list <- lapply(distance_list, ape::pcoa)
+
+# generates variance explained lists
+varexp <- make_varexp(pcoa_list)
+
+# formates the pca data so that it can be plotted
+formated_pca_data <- format_pca_data(pcoa_list, metadata)
+```
+
+#### Scree
+
+```{r}
+varexp %>%
+ggplot(aes(x=PC, y=CumulativeVarianceExplained, color=Metric)) +
+  geom_line() +
+  scale_x_continuous(breaks=seq(2,10,2))
+ggsave(paste0("figures/",sample_name,"_scree.pdf"), height=2, width=3, useDingbats=F)
+
+interactive_table(varexp)
+```
+
+#### PCA
+
+```{r}
+formated_pca_data %>%
+  ggplot(aes(x=PC1, y=PC2, color=Donor)) +
+  geom_point(aes(shape = Sample_Type)) +
+  stat_ellipse(linetype="dashed", aes(color=Donor)) +
+  facet_wrap(~Metric, scales="free")
+ggsave(paste0("figures/",sample_name,"_pcoas.pdf"), height=4, width=6.5, useDingbats=F)
+
+
+# clr euclidean alone as it explains the most variation. 
+clr_pcoa_data <- formated_pca_data %>%
+  filter(Metric == "CLR_euclidean") %>% 
+  mutate(Day = factor(Day, seq(1:10))) 
+
+clr_pcoa_sig <- varexp %>% 
+  filter(Metric == "CLR_euclidean") %>% 
+  filter(PC %in% c(1,2))
+
+clr_pcoa_data %>% 
+ggplot(aes(x=PC1, y=PC2, color=Donor)) +
+  geom_point(aes(shape = Sample_Type)) +
+  stat_ellipse(linetype="dashed", aes(color=Donor)) +
+  labs(x = paste0("PC1 - ",round(clr_pcoa_sig[[1,'VarianceExplained']], digits = 2),"%"),
+       y = paste0("PC2 - ",round(clr_pcoa_sig[[2,'VarianceExplained']], digits = 2),"%"))
+ggsave(paste0("figures/",sample_name,"_clr_pcoa.pdf"), height=4, width=6.5, useDingbats=F)
+```
+
+### All Mouse
+
+```{r}
+# set name for figures
+sample_name <- "all_mouse"
+
+# set input asv table
+input_asv_table <- filtered_asv_table[, subset(filtered_metadata, Sample_Type == "Experiment")$SampleID]
+
+# creates distance matrices
+distance_list <- make_distance(input_asv_table, asv_tree)
+
+# creates pcoa data from distance matrix
+pcoa_list <- lapply(distance_list, ape::pcoa)
+
+# generates variance explained lists
+varexp <- make_varexp(pcoa_list)
+
+# formates the pca data so that it can be plotted
+formated_pca_data <- format_pca_data(pcoa_list, metadata)
+```
+
+#### Scree
+
+```{r}
+varexp %>%
+ggplot(aes(x=PC, y=CumulativeVarianceExplained, color=Metric)) +
+  geom_line() +
+  scale_x_continuous(breaks=seq(2,10,2))
+ggsave(paste0("figures/",sample_name,"_scree.pdf"), height=2, width=3, useDingbats=F)
+
+interactive_table(varexp)
+```
+
+#### PCA
+
+```{r}
+formated_pca_data %>%
+  ggplot(aes(x=PC1, y=PC2, color=Donor)) +
+  geom_point() +
+  stat_ellipse(linetype="dashed", aes(color=Donor)) +
+  facet_wrap(~Metric, scales="free")
+ggsave(paste0("figures/",sample_name,"_pcoas.pdf"), height=4, width=6.5, useDingbats=F)
+
+
+# clr euclidean alone as it explains the most variation. 
+clr_pcoa_data <- formated_pca_data %>%
+  filter(Metric == "CLR_euclidean") %>% 
+  mutate(Day = factor(Day, seq(1:10))) 
+
+clr_pcoa_sig <- varexp %>% 
+  filter(Metric == "CLR_euclidean") %>% 
+  filter(PC %in% c(1,2))
+
+clr_pcoa_data %>% 
+ggplot(aes(x=PC1, y=PC2, color=Donor)) +
+  geom_point() +
+  stat_ellipse(linetype="dashed", aes(color=Donor)) +
+  labs(x = paste0("PC1 - ",round(clr_pcoa_sig[[1,'VarianceExplained']], digits = 2),"%"),
+       y = paste0("PC2 - ",round(clr_pcoa_sig[[2,'VarianceExplained']], digits = 2),"%"))
+ggsave(paste0("figures/",sample_name,"_clr_pcoa.pdf"), height=4, width=6.5, useDingbats=F)
+```
+
+
+### BZH08 Samples
+
+```{r}
+# set name for figures
+sample_name <- "all_BZH08"
+
+# set input asv table
+input_asv_table <- filtered_asv_table[, BZH08_samples$SampleID]
+
+# creates distance matrices
+distance_list <- make_distance(input_asv_table, asv_tree)
+
+# creates pcoa data from distance matrix
+pcoa_list <- lapply(distance_list, ape::pcoa)
+
+# generates variance explained lists
+varexp <- make_varexp(pcoa_list)
+
+# formates the pca data so that it can be plotted
+formated_pca_data <- format_pca_data(pcoa_list, metadata)
+```
+
+#### Scree
+
+```{r}
+varexp %>%
+ggplot(aes(x=PC, y=CumulativeVarianceExplained, color=Metric)) +
+  geom_line() +
+  scale_x_continuous(breaks=seq(2,10,2))
+ggsave(paste0("figures/",sample_name,"_scree.pdf"), height=2, width=3, useDingbats=F)
+
+interactive_table(varexp)
+```
+
+#### PCA
+
+```{r}
+formated_pca_data %>%
+  ggplot(aes(x=PC1, y=PC2, color=Donor)) +
+  geom_point() +
+  stat_ellipse(linetype="dashed", aes(color=Donor)) +
+  facet_wrap(~Metric, scales="free")
+ggsave(paste0("figures/",sample_name,"_pcoas.pdf"), height=4, width=6.5, useDingbats=F)
+
+
+# clr euclidean alone as it explains the most variation. 
+clr_pcoa_data <- formated_pca_data %>%
+  filter(Metric == "CLR_euclidean") %>% 
+  mutate(Day = factor(Day, seq(1:10))) 
+
+clr_pcoa_sig <- varexp %>% 
+  filter(Metric == "CLR_euclidean") %>% 
+  filter(PC %in% c(1,2))
+
+clr_pcoa_data %>% 
+ggplot(aes(x=PC1, y=PC2, color=Drug)) +
+  geom_point(aes(shape = Sample_Type)) +
+  stat_ellipse(linetype="dashed", aes(color=Drug)) +
+  labs(x = paste0("PC1 - ",round(clr_pcoa_sig[[1,'VarianceExplained']], digits = 2),"%"),
+       y = paste0("PC2 - ",round(clr_pcoa_sig[[2,'VarianceExplained']], digits = 2),"%"))
+ggsave(paste0("figures/",sample_name,"_clr_pcoa.pdf"), height=4, width=6.5, useDingbats=F)
+```
+
+3 BZH08_ART samples group very differently than the others. They are also all from the same day which tells me that some mislabeling happened that day.
+
+### BZH64 Samples
+
+```{r}
+# set name for figures
+sample_name <- "all_BZH64"
+
+# set input asv table
+input_asv_table <- filtered_asv_table[, BZH64_samples$SampleID]
+
+# creates distance matrices
+distance_list <- make_distance(input_asv_table, asv_tree)
+
+# creates pcoa data from distance matrix
+pcoa_list <- lapply(distance_list, ape::pcoa)
+
+# generates variance explained lists
+varexp <- make_varexp(pcoa_list)
+
+# formates the pca data so that it can be plotted
+formated_pca_data <- format_pca_data(pcoa_list, metadata)
+```
+
+#### Scree
+
+```{r}
+varexp %>%
+ggplot(aes(x=PC, y=CumulativeVarianceExplained, color=Metric)) +
+  geom_line() +
+  scale_x_continuous(breaks=seq(2,10,2))
+ggsave(paste0("figures/",sample_name,"_scree.pdf"), height=2, width=3, useDingbats=F)
+
+interactive_table(varexp)
+```
+
+#### PCA
+
+```{r}
+formated_pca_data %>%
+  ggplot(aes(x=PC1, y=PC2, color=Donor)) +
+  geom_point() +
+  stat_ellipse(linetype="dashed", aes(color=Donor)) +
+  facet_wrap(~Metric, scales="free")
+ggsave(paste0("figures/",sample_name,"_pcoas.pdf"), height=4, width=6.5, useDingbats=F)
+
+
+# clr euclidean alone as it explains the most variation. 
+clr_pcoa_data <- formated_pca_data %>%
+  filter(Metric == "CLR_euclidean") %>% 
+  mutate(Day = factor(Day, seq(1:10))) 
+
+clr_pcoa_sig <- varexp %>% 
+  filter(Metric == "CLR_euclidean") %>% 
+  filter(PC %in% c(1,2))
+
+clr_pcoa_data %>% 
+ggplot(aes(x=PC1, y=PC2, color=Drug)) +
+  geom_point(aes(shape = Sample_Type)) +
+  stat_ellipse(linetype="dashed", aes(color=Drug)) +
+  labs(x = paste0("PC1 - ",round(clr_pcoa_sig[[1,'VarianceExplained']], digits = 2),"%"),
+       y = paste0("PC2 - ",round(clr_pcoa_sig[[2,'VarianceExplained']], digits = 2),"%"))
+ggsave(paste0("figures/",sample_name,"_clr_pcoa.pdf"), height=4, width=6.5, useDingbats=F)
+```
+
+3 BZH08_ART samples group very differently than the others. They are also all from the same day which tells me that some mislabeling happened that day.
+
+### Just HCQ Samples - BZH08
+
+```{r}
+# set name for figures
+sample_name <- "HCQ_BZH08"
+
+# set input asv table
+input_asv_table <- filtered_asv_table[, subset(filtered_metadata, Donor == "BZH08" & Drug == "HCQ" & Sample_Type == "Experiment")$SampleID]
+
+# creates distance matrices
+distance_list <- make_distance(input_asv_table, asv_tree)
+
+# creates pcoa data from distance matrix
+pcoa_list <- lapply(distance_list, ape::pcoa)
+
+# generates variance explained lists
+varexp <- make_varexp(pcoa_list)
+
+# formates the pca data so that it can be plotted
+formated_pca_data <- format_pca_data(pcoa_list, metadata)
+```
+
+#### Scree
+
+```{r}
+varexp %>%
+ggplot(aes(x=PC, y=CumulativeVarianceExplained, color=Metric)) +
+  geom_line() +
+  scale_x_continuous(breaks=seq(2,10,2))
+ggsave(paste0("figures/",sample_name,"_scree.pdf"), height=2, width=3, useDingbats=F)
+
+interactive_table(varexp)
+```
+
+#### PCA
+
+```{r}
+formated_pca_data %>%
+  ggplot(aes(x=PC1, y=PC2, color=ID)) +
+  geom_point() +
+  stat_ellipse(linetype="dashed", aes(color=ID)) +
+  facet_wrap(~Metric, scales="free")
+ggsave(paste0("figures/",sample_name,"_pcoas.pdf"), height=4, width=6.5, useDingbats=F)
+
+
+# clr euclidean alone as it explains the most variation. 
+clr_pcoa_data <- formated_pca_data %>%
+  filter(Metric == "CLR_euclidean") %>% 
+  mutate(Day = factor(Day, seq(1:10))) 
+
+clr_pcoa_sig <- varexp %>% 
+  filter(Metric == "CLR_euclidean") %>% 
+  filter(PC %in% c(1,2))
+
+clr_pcoa_data %>% 
+  ggplot(aes(x=PC1, y=PC2, color=ID)) +
+  geom_point() +
+  stat_ellipse(linetype="dashed", aes(color=ID)) +
+  labs(x = paste0("PC1 - ",round(clr_pcoa_sig[[1,'VarianceExplained']], digits = 2),"%"),
+       y = paste0("PC2 - ",round(clr_pcoa_sig[[2,'VarianceExplained']], digits = 2),"%"))
+ggsave(paste0("figures/",sample_name,"_clr_pcoa.pdf"), height=4, width=6.5, useDingbats=F)
+```
+
+### Just HCQ Samples - BZH64
+
+```{r}
+
+# set name for figures
+sample_name <- "HCQ_BZH64"
+
+# set input asv table
+input_asv_table <- filtered_asv_table[, subset(filtered_metadata, Donor == "BZH64" & Drug == "HCQ" & Sample_Type == "Experiment")$SampleID]
+
+# creates distance matrices
+distance_list <- make_distance(input_asv_table, asv_tree)
+
+# creates pcoa data from distance matrix
+pcoa_list <- lapply(distance_list, ape::pcoa)
+
+# generates variance explained lists
+varexp <- make_varexp(pcoa_list)
+
+# formats the pca data so that it can be plotted
+formated_pca_data <- format_pca_data(pcoa_list, metadata)
+```
+
+#### Scree
+
+```{r}
+varexp %>%
+ggplot(aes(x=PC, y=CumulativeVarianceExplained, color=Metric)) +
+  geom_line() +
+  scale_x_continuous(breaks=seq(2,10,2))
+ggsave(paste0("figures/",sample_name,"_scree.pdf"), height=2, width=3, useDingbats=F)
+
+interactive_table(varexp)
+```
+
+#### PCA
+
+```{r}
+formated_pca_data %>%
+  ggplot(aes(x=PC1, y=PC2, color=ID)) +
+  geom_point() +
+  stat_ellipse(linetype="dashed", aes(color=ID)) +
+  facet_wrap(~Metric, scales="free")
+ggsave(paste0("figures/",sample_name,"_pcoas.pdf"), height=4, width=6.5, useDingbats=F)
+
+
+# clr euclidean alone as it explains the most variation. 
+clr_pcoa_data <- formated_pca_data %>%
+  filter(Metric == "CLR_euclidean") %>% 
+  mutate(Day = factor(Day, seq(1:10))) 
+
+clr_pcoa_sig <- varexp %>% 
+  filter(Metric == "CLR_euclidean") %>% 
+  filter(PC %in% c(1,2))
+
+clr_pcoa_data %>% 
+  ggplot(aes(x=PC1, y=PC2, color=ID)) +
+  geom_point() +
+  stat_ellipse(linetype="dashed", aes(color=ID)) +
+  labs(x = paste0("PC1 - ",round(clr_pcoa_sig[[1,'VarianceExplained']], digits = 2),"%"),
+       y = paste0("PC2 - ",round(clr_pcoa_sig[[2,'VarianceExplained']], digits = 2),"%"))
+ggsave(paste0("figures/",sample_name,"_clr_pcoa.pdf"), height=4, width=6.5, useDingbats=F)
+```
+
+
+### HCQ and Veh with Donors
+
+```{r}
+
+# set name for figures
+sample_name <- "HCQvsVeh_BZH08"
+
+# set input asv table
+input_asv_table <- filtered_asv_table[, subset(filtered_metadata, Donor %in% c("BZH08") & Sample_Type == "Experiment" & Drug %in% c("Veh","HCQ") & Day %in% c(1,10))$SampleID]
+
+# creates distance matrices
+distance_list <- make_distance(input_asv_table, asv_tree)
+
+# creates pcoa data from distance matrix
+pcoa_list <- lapply(distance_list, ape::pcoa)
+
+# generates variance explained lists
+varexp <- make_varexp(pcoa_list)
+
+# formats the pca data so that it can be plotted
+formated_pca_data <- format_pca_data(pcoa_list, metadata)
+```
+
+#### Scree
+
+```{r}
+varexp %>%
+ggplot(aes(x=PC, y=CumulativeVarianceExplained, color=Metric)) +
+  geom_line() +
+  scale_x_continuous(breaks=seq(2,10,2))
+ggsave(paste0("figures/",sample_name,"_scree.pdf"), height=2, width=3, useDingbats=F)
+
+interactive_table(varexp)
+```
+
+#### PCA
+
+```{r}
+formated_pca_data %>%
+  ggplot(aes(x=PC1, y=PC2, color=Drug)) +
+  geom_point() +
+  stat_ellipse(linetype="dashed", aes(color=Drug)) +
+  facet_wrap(~Metric, scales="free")
+ggsave(paste0("figures/",sample_name,"_pcoas.pdf"), height=4, width=6.5, useDingbats=F)
+
+
+# clr euclidean alone as it explains the most variation. 
+clr_pcoa_data <- formated_pca_data %>%
+  filter(Metric == "CLR_euclidean") %>% 
+  mutate(Day = factor(Day, seq(1:10))) 
+
+clr_pcoa_sig <- varexp %>% 
+  filter(Metric == "CLR_euclidean") %>% 
+  filter(PC %in% c(1,2))
+
+clr_pcoa_data %>% 
+  ggplot(aes(x=PC1, y=PC2)) +
+  geom_point(aes(color = Drug, shape = Day)) +
+  # stat_ellipse(linetype="dashed", aes(color=Drug)) +
+  labs(x = paste0("PC1 - ",round(clr_pcoa_sig[[1,'VarianceExplained']], digits = 2),"%"),
+       y = paste0("PC2 - ",round(clr_pcoa_sig[[2,'VarianceExplained']], digits = 2),"%"))
+ggsave(paste0("figures/",sample_name,"_clr_pcoa.pdf"), height=4, width=5, useDingbats=F)
+```
+
+
+
+
+
+### Vector PCAs
+
+#### BZH08
+
+**Question:** How do the samples change over time?
+
+```{r}
+# set name for figures
+sample_name <- "BZH08"
+
+# set input asv table
+input_asv_table <- filtered_asv_table[, subset(filtered_metadata, Donor == "BZH08" & Drug %in% c("Veh", "HCQ") & Sample_Type == "Experiment" )$SampleID]
+
+# creates distance matrices
+distance_list <- make_distance(input_asv_table, asv_tree)
+
+# creates pcoa data from distance matrix
+pcoa_list <- lapply(distance_list, ape::pcoa)
+
+# generates variance explained lists
+varexp <- make_varexp(pcoa_list)
+
+# formats the pca data so that it can be plotted
+formated_pca_data <- format_pca_data(pcoa_list, metadata)
+```
+
+##### Plots - PCA
+
+```{r}
+
+# filters PCA data to CLR euclidean which was the best fit for this data based on scree
+clr_pcoa_data <- formated_pca_data %>%
+  filter(Metric == "CLR_euclidean") %>% 
+  mutate(Day = factor(Day, seq(1:10)))
+
+# extracts sig values for the PCA Plots
+clr_pcoa_sig <- varexp %>% 
+  filter(Metric == "CLR_euclidean") %>% 
+  mutate(PC = paste0("PC",PC)) %>% 
+  column_to_rownames("PC")
+
+# vector PCA Plot
+clr_pcoa_data %>%
+  arrange(Day) %>%
+  ggplot(aes(x = PC1, y = PC2)) +
+  geom_point(aes(color = Drug, shape = Day), size = 3) +
+  # stat_ellipse(linetype = "dashed", aes(color = Drug, group = Drug)) +
+  geom_path(
+    aes(group = ID, color = Drug),
+    arrow = arrow(type = "closed", length = unit(0.2, "cm")),
+    alpha = 0.8
+  ) +
+  labs(x = paste0("PC1 - ", round(clr_pcoa_sig[['PC1', 'VarianceExplained']], digits = 2), "%"),
+       y = paste0("PC2 - ", round(clr_pcoa_sig[['PC2', 'VarianceExplained']], digits = 2), "%")) +
+  scale_color_manual(values = plot_colors$Drug_colors)
+ggsave(paste0("figures/", sample_name, "_vector_clr_pcoa.pdf"), height = 3, width = 4, useDingbats = F)
+
+
+# Generates data frame for distance plot. 
+distance_plot <- distance_list$CLR_euclidean %>%
+  as.matrix() %>%
+  as.data.frame() %>%
+  rownames_to_column("SampleID") %>%
+  pivot_longer(!SampleID, names_to = "Match", values_to = "Distance") %>%
+  left_join(metadata) %>%
+  left_join(
+    metadata,
+    by = c("Match" = "SampleID"),
+    suffix = c(".Subject", ".Match")
+  ) %>%
+  mutate(Drug.Subject = factor(Drug.Subject, levels = c("Veh", "ART", "HCQ"))) %>%
+  filter(ID.Subject == ID.Match) 
+
+# Distance plot from day 3 to day 10. 
+distance_plot %>%
+  filter(Day.Subject == 1 & Day.Match == 10) %>%
+  ggplot(aes(x = Drug.Subject, y = Distance, fill = Drug.Subject)) +
+  geom_boxplot(outlier.alpha = 0) +
+  geom_jitter(shape = 21, height = 0) +
+  scale_fill_viridis_d() +
+  xlab("") +
+  theme(legend.position = "none") +
+  ylab("Distance to Day 1 (Aitchinson)") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+ggsave(paste0("figures/", sample_name, "_d3to10_distanceplot.pdf"), height = 4, width = 6.5, useDingbats = F)
+```
+
+##### ADONIS
+
+```{r}
+
+input_metadata <- filtered_metadata %>%
+  filter(SampleID %in% labels(distance_list$CLR_euclidean)) %>% 
+  mutate(SampleID = factor(SampleID, levels = labels(distance_list$`CLR_euclidean`))) %>% 
+  arrange(SampleID)
+
+adonis2(
+  distance_list$`CLR_euclidean` ~ experiment_day_zero:Drug + experiment_day_zero,
+  strata = input_metadata[match(labels(distance_list$`CLR_euclidean`),
+                                input_metadata$SampleID), ]$ID,
+  data = input_metadata[match(labels(distance_list$`CLR_euclidean`),
+                              input_metadata$SampleID), ], by = "terms"
+)
+
+```
+
+##### Plots - PC1/time
+
+```{r}
+# PC1 over time
+clr_pcoa_data %>% 
+  arrange(Day) %>% 
+  ggplot(aes(x = experiment_day_zero, y = PC1, color = Drug)) +
+  stat_summary(geom = "ribbon",alpha = 0.7,aes(group = Drug, fill = Drug))
+ggsave(paste0("figures/", sample_name, "_PC1_over_time.pdf"), height = 4, width = 2, useDingbats = F)
+
+# Change in PC1 over time
+clr_pcoa_data_baseline <- clr_pcoa_data %>% 
+  dplyr::select(SampleID, PC1, PC2) %>% 
+  pivot_longer(!SampleID, names_to = "PC", values_to = "Coord") %>% 
+  left_join(filtered_metadata) %>% 
+  filter(Day %in% c(1,2,3)) %>% 
+  group_by(ID, PC) %>% 
+  reframe(baseline = mean(Coord)) %>% 
+  ungroup() %>% 
+  dplyr::select(ID, PC, baseline)
+
+clr_pcoa_data_change <- clr_pcoa_data %>% 
+  dplyr::select(SampleID, PC1, PC2) %>% 
+  pivot_longer(!SampleID, names_to = "PC", values_to = "Coord") %>% 
+  left_join(filtered_metadata) %>% 
+  left_join(clr_pcoa_data_baseline, by = c("ID","PC")) %>%
+  group_by(ID, PC) %>% 
+  mutate(change_diversity = Coord/baseline*100) %>% 
+  mutate(delta_diversity = Coord - baseline)
+
+clr_pcoa_data_change %>% 
+  filter(PC == "PC1") %>% 
+  ggplot(aes(x = experiment_day, y = delta_diversity, color = Drug)) +
+  stat_summary(geom = "line", fun = "mean", alpha = 0.7,aes(group = Drug, color = Drug)) +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0) +
+  scale_x_continuous(breaks = unique(clr_pcoa_data_change$experiment_day))
+ggsave(paste0("figures/", sample_name, "_delta_PC1_over_time.pdf"), height = 4, width = 2, useDingbats = F)
+
+```
+
+##### Distance from baseline
+
+```{r}
+
+distance_plot %>% 
+  filter(!SampleID == Match) %>% 
+  filter(Day.Match == 1) %>% 
+  filter(Donor.Subject == "BZH08") %>% 
+  ggplot(aes(x=experiment_day.Subject, y=Distance, group = Drug.Subject)) +
+  stat_summary(geom = "line", aes(color = Drug.Subject)) +
+  stat_summary(geom = "errorbar", aes(color = Drug.Subject), width = 0) +
+  geom_point(aes(color = Drug.Subject)) +
+  scale_x_continuous(breaks = unique(clr_pcoa_data_change$experiment_day))
+ggsave(paste0("figures/", sample_name, "_distance_over_time.pdf"), height = 3, width = 2, useDingbats = F)
+```
+
+##### lmer PC/time
+
+```{r}
+fit <- clr_pcoa_data_change %>% 
+  filter(PC == "PC1") %>% 
+  mutate(Drug = factor(Drug, levels = c("Veh","HCQ"))) %>% 
+  arrange(Drug) %>% 
+  lmerTest::lmer(delta_diversity~experiment_day_zero*Drug + (1|ID), data = .)
+
+fit_stats <- summary(fit)$coefficients %>%
+  as.data.frame() %>%
+  rownames_to_column("Term") %>%
+  as_tibble() %>%
+  mutate(AIC = AIC(fit)) %>%
+  group_by(Term) %>%
+  dplyr::rename(Pvalue = `Pr(>|t|)`, std_error = `Std. Error`) %>% 
+  mutate(FDR = p.adjust(Pvalue, method = "BH"))
+
+interactive_table(fit_stats)
+
+fit <- distance_plot %>% 
+  filter(!SampleID == Match) %>% 
+  filter(Day.Match == 1) %>% 
+  filter(Donor.Subject == "BZH08") %>% 
+  lmerTest::lmer(Distance~experiment_day_zero.Subject*Drug.Subject + (1|ID.Subject), data = .) 
+
+fit_stats <- summary(fit)$coefficients %>%
+  as.data.frame() %>%
+  rownames_to_column("Term") %>%
+  as_tibble() %>%
+  mutate(AIC = AIC(fit)) %>%
+  group_by(Term) %>%
+  dplyr::rename(Pvalue = `Pr(>|t|)`, std_error = `Std. Error`) %>% 
+  mutate(FDR = p.adjust(Pvalue, method = "BH"))
+
+interactive_table(fit_stats)
+
+```
+
+
+#### BZH64
+
+```{r}
+# set name for figures
+sample_name <- "BZH64"
+
+# set input asv table
+input_asv_table <- filtered_asv_table[, subset(filtered_metadata, Donor == "BZH64" & Drug %in% c("Veh", "HCQ") & Sample_Type == "Experiment" & Day %in% c(1:10))$SampleID]
+
+# creates distance matrices
+distance_list <- make_distance(input_asv_table, asv_tree)
+
+# creates pcoa data from distance matrix
+pcoa_list <- lapply(distance_list, ape::pcoa)
+
+# generates variance explained lists
+varexp <- make_varexp(pcoa_list)
+
+# formats the pca data so that it can be plotted
+formated_pca_data <- format_pca_data(pcoa_list, metadata)
+```
+
+##### Plots - PCA
+
+```{r}
+
+# filters PCA data to CLR euclidean which was the best fit for this data based on scree
+clr_pcoa_data <- formated_pca_data %>%
+  filter(Metric == "CLR_euclidean") %>% 
+  mutate(Day = factor(Day, seq(1:10)))
+
+# extracts sig values for the PCA Plots
+clr_pcoa_sig <- varexp %>% 
+  filter(Metric == "CLR_euclidean") %>% 
+  mutate(PC = paste0("PC",PC)) %>% 
+  column_to_rownames("PC")
+
+# vector PCA Plot
+clr_pcoa_data %>%
+  arrange(Day) %>%
+  ggplot(aes(x = PC1, y = PC2)) +
+  geom_point(aes(color = Drug, shape = Day), size = 3) +
+  # stat_ellipse(linetype = "dashed", aes(color = Drug, group = Drug)) +
+  geom_path(
+    aes(group = ID, color = Drug),
+    arrow = arrow(type = "closed", length = unit(0.2, "cm")),
+    alpha = 0.8
+  ) +
+  labs(x = paste0("PC1 - ", round(clr_pcoa_sig[['PC1', 'VarianceExplained']], digits = 2), "%"),
+       y = paste0("PC2 - ", round(clr_pcoa_sig[['PC2', 'VarianceExplained']], digits = 2), "%"))  +
+  scale_color_manual(values = plot_colors$Drug_colors)
+ggsave(paste0("figures/", sample_name, "_vector_clr_pcoa.pdf"), height = 3, width = 4, useDingbats = F)
+
+
+# Generates data frame for distance plot. 
+distance_plot <- distance_list$CLR_euclidean %>%
+  as.matrix() %>%
+  as.data.frame() %>%
+  rownames_to_column("SampleID") %>%
+  pivot_longer(!SampleID, names_to = "Match", values_to = "Distance") %>%
+  left_join(metadata) %>%
+  left_join(
+    metadata,
+    by = c("Match" = "SampleID"),
+    suffix = c(".Subject", ".Match")
+  ) %>%
+  mutate(Drug.Subject = factor(Drug.Subject, levels = c("Veh", "ART", "HCQ"))) %>%
+  filter(ID.Subject == ID.Match) 
+
+# Distance plot from day 3 to day 10. 
+distance_plot %>%
+  filter(Day.Subject == 1 & Day.Match == 10) %>%
+  ggplot(aes(x = Drug.Subject, y = Distance, fill = Drug.Subject)) +
+  geom_boxplot(outlier.alpha = 0) +
+  geom_jitter(shape = 21, height = 0) +
+  scale_fill_viridis_d() +
+  xlab("") +
+  theme(legend.position = "none") +
+  ylab("Distance to Day 1 (Aitchinson)") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+ggsave(paste0("figures/", sample_name, "_d3to10_distanceplot.pdf"), height = 4, width = 6.5, useDingbats = F)
+```
+
+##### ADONIS
+
+```{r}
+
+input_metadata <- filtered_metadata %>%
+  filter(SampleID %in% labels(distance_list$CLR_euclidean)) %>% 
+  mutate(SampleID = factor(SampleID, levels = labels(distance_list$`CLR_euclidean`))) %>% 
+  arrange(SampleID)
+
+adonis2(
+  distance_list$`CLR_euclidean` ~ experiment_day_zero:Drug + experiment_day_zero,
+  strata = input_metadata[match(labels(distance_list$`CLR_euclidean`),
+                                input_metadata$SampleID), ]$ID,
+  data = input_metadata[match(labels(distance_list$`CLR_euclidean`),
+                              input_metadata$SampleID), ], by = "terms"
+)
+
+```
+
+##### Plots - PC1/time
+
+```{r}
+# PC1 over time
+clr_pcoa_data %>% 
+  arrange(Day) %>% 
+  ggplot(aes(x = experiment_day_zero, y = PC1, color = Drug)) +
+  stat_summary(geom = "ribbon",alpha = 0.7,aes(group = Drug, fill = Drug))
+ggsave(paste0("figures/", sample_name, "_PC1_over_time.pdf"), height = 4, width = 6.5, useDingbats = F)
+
+# Change in PC1 over time
+clr_pcoa_data_baseline <- clr_pcoa_data %>% 
+  dplyr::select(SampleID, PC1, PC2) %>% 
+  pivot_longer(!SampleID, names_to = "PC", values_to = "Coord") %>% 
+  left_join(filtered_metadata) %>% 
+  filter(Day %in% c(1,2,3)) %>% 
+  group_by(ID, PC) %>% 
+  reframe(baseline = mean(Coord)) %>% 
+  ungroup() %>% 
+  dplyr::select(ID, PC, baseline)
+
+clr_pcoa_data_change <- clr_pcoa_data %>% 
+  dplyr::select(SampleID, PC1, PC2) %>% 
+  pivot_longer(!SampleID, names_to = "PC", values_to = "Coord") %>% 
+  left_join(filtered_metadata) %>% 
+  left_join(clr_pcoa_data_baseline, by = c("ID","PC")) %>%
+  group_by(ID, PC) %>% 
+  mutate(change_diversity = Coord/baseline*100) %>% 
+  mutate(delta_diversity = Coord - baseline)
+
+clr_pcoa_data_change %>% 
+  filter(PC == "PC1") %>% 
+  ggplot(aes(x = experiment_day, y = delta_diversity, color = Drug)) +
+  stat_summary(geom = "line", fun = "mean", alpha = 0.7,aes(group = Drug, color = Drug)) +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0) +
+  scale_x_continuous(breaks = unique(clr_pcoa_data_change$experiment_day))
+ggsave(paste0("figures/", sample_name, "_delta_PC1_over_time.pdf"), height = 3, width = 2, useDingbats = F)
+
+```
+
+##### Distance from baseline
+
+```{r}
+
+distance_plot %>% 
+  filter(!SampleID == Match) %>% 
+  filter(Day.Match == 1) %>% 
+  filter(Donor.Subject == "BZH64") %>% 
+  ggplot(aes(x=experiment_day.Subject, y=Distance, group = Drug.Subject)) +
+  stat_summary(geom = "line", aes(color = Drug.Subject)) +
+  stat_summary(geom = "errorbar", aes(color = Drug.Subject), width = 0) +
+  geom_point(aes(color = Drug.Subject)) +
+  scale_x_continuous(breaks = unique(clr_pcoa_data_change$experiment_day))
+ggsave(paste0("figures/", sample_name, "_distance_over_time.pdf"), height = 3, width = 2, useDingbats = F)
+```
+
+##### lmer PC/time
+
+```{r}
+fit <- clr_pcoa_data_change %>% 
+  filter(PC == "PC1") %>% 
+  mutate(Drug = factor(Drug, levels = c("Veh","HCQ"))) %>% 
+  arrange(Drug) %>% 
+  lmerTest::lmer(delta_diversity~experiment_day_zero*Drug + (1|ID), data = .)
+
+fit_stats <- summary(fit)$coefficients %>%
+  as.data.frame() %>%
+  rownames_to_column("Term") %>%
+  as_tibble() %>%
+  mutate(AIC = AIC(fit)) %>%
+  group_by(Term) %>%
+  dplyr::rename(Pvalue = `Pr(>|t|)`, std_error = `Std. Error`) %>% 
+  mutate(FDR = p.adjust(Pvalue, method = "BH"))
+
+interactive_table(fit_stats)
+
+fit <- distance_plot %>% 
+  filter(!SampleID == Match) %>% 
+  filter(Day.Match == 1) %>% 
+  filter(Donor.Subject == "BZH64") %>% 
+  lmerTest::lmer(Distance~experiment_day_zero.Subject*Drug.Subject + (1|ID.Subject), data = .) 
+
+fit_stats <- summary(fit)$coefficients %>%
+  as.data.frame() %>%
+  rownames_to_column("Term") %>%
+  as_tibble() %>%
+  mutate(AIC = AIC(fit)) %>%
+  group_by(Term) %>%
+  dplyr::rename(Pvalue = `Pr(>|t|)`, std_error = `Std. Error`) %>% 
+  mutate(FDR = p.adjust(Pvalue, method = "BH"))
+
+interactive_table(fit_stats)
+
+```
+
+```{r}
+knitr::knit_exit()
+```
+
+## lmer analysis of ASVs
+
+### Linear Mixed Effects
+
+**Question:** What ASVs changed after different rates with HCQ/ART treatment compared to Veh?
+
+#### Species
+
+```{r}
+
+# I want to try first with donor as a random variable so + (1|Donor)
+lmer_asv_table <- filtered_asv_table[, subset(filtered_metadata, Sample_Type=="Experiment" & Drug %in% c("Veh","HCQ"))$SampleID] %>%
+  filter_features(1,1) %>% 
+  summarize_taxa(., asv_taxonomy %>% column_to_rownames("ASV")) %>%
+  .$Species
+
+lmer_clr_table <- lmer_asv_table %>% 
+  make_percent() %>%
+  as.data.frame() %>%
+  rownames_to_column("ASV") %>% 
+  pivot_longer(!ASV, names_to="SampleID", values_to="CLR") %>%
+  left_join(filtered_metadata) %>% 
+  mutate(Drug = factor(Drug, levels = c("Veh","HCQ")))
+
+lmer_data_asvs <- lapply(c("BZH08","BZH64"), function(name) {
+
+dat <-
+lmer_clr_table %>% 
+filter(Donor == name) %>% 
+  group_by(ASV) %>%
+do(
+  lmerTest::lmer(CLR~Drug:experiment_day_zero + experiment_day_zero + (1|ID), data=.) %>%
+    check_fit()
+  ) %>%
+  group_by(Term) %>%
+  mutate(FDR=p.adjust(Pvalue, method="BH")) %>% 
+  mutate(Donor = name)
+} ) %>% do.call(rbind, .)
+
+
+interactive_table(lmer_data_asvs)
+
+lmer_fit_data <- lmer_data_asvs %>%
+  filter(FDR < 0.1) %>% 
+  filter(Term != "(Intercept)") %>% 
+  filter(Term == "DrugHCQ:experiment_day_zero")
+
+interactive_table(lmer_fit_data)
+
+```
+
+##### Plots
+
+```{r}
+
+# Collinsella ASVs
+
+lmer_clr_table %>% 
+  filter(Drug %in% c("Veh","HCQ")) %>% 
+  filter(ASV %in% c("Bacteria; Actinobacteriota; Coriobacteriia; Coriobacteriales; Coriobacteriaceae; Collinsella; stercoris",
+                    	"Bacteria; Actinobacteriota; Coriobacteriia; Coriobacteriales; Coriobacteriaceae; Collinsella; aerofaciens")) %>% 
+  ggplot(aes(x = experiment_day, y = CLR)) +
+  geom_rect(aes(xmin=0.5,
+                  xmax = Inf,
+                  ymin = -Inf,
+                  ymax = Inf), fill = 'gray90', color = 'gray90') +
+  stat_summary(geom = "line", aes(color = Drug)) +
+  stat_summary(geom = "errorbar", width = 0, aes(color = Drug), show.legend = FALSE) +
+  ylab(paste0("CLR")) +
+  xlab("Experiment Days") +
+  scale_x_continuous(breaks = seq(-3, 7, by = 1)) +
+  theme_q2r() +
+  facet_wrap(ASV~Donor, scale = "free_y") +
+  scale_color_manual(values = plot_colors$Drug_colors)
+
+# Sig ASVs
+lmer_clr_table %>% 
+  filter(Drug %in% c("Veh","HCQ")) %>% 
+  filter(ASV %in% lmer_fit_data$ASV) %>% 
+  ggplot(aes(x = experiment_day, y = CLR)) +
+  geom_rect(aes(xmin=0.5,
+                  xmax = Inf,
+                  ymin = -Inf,
+                  ymax = Inf), fill = 'gray90', color = 'gray90') +
+  stat_summary(geom = "line", aes(color = Drug)) +
+  stat_summary(geom = "errorbar", width = 0, aes(color = Drug), show.legend = FALSE) +
+  ylab(paste0("CLR")) +
+  xlab("Experiment Days") +
+  scale_x_continuous(breaks = seq(-3, 7, by = 1)) +
+  theme_q2r() +
+  facet_wrap(ASV~Donor, scale = "free_y") +
+  scale_color_manual(values = plot_colors$Drug_colors)
+
+```
+
+#### Genus
+
+```{r}
+
+lmer_genus_table <- filtered_asv_table[, subset(filtered_metadata, Sample_Type=="Experiment" & Drug %in% c("Veh","HCQ"))$SampleID] %>%
+  filter_features(1,1) %>% 
+  summarize_taxa(., asv_taxonomy %>% column_to_rownames("ASV")) %>%
+  .$Genus
+
+lmer_clr_table <- lmer_genus_table %>% 
+  # make_percent() %>%
+  make_clr() %>% 
+  as.data.frame() %>%
+  rownames_to_column("ASV") %>% 
+  pivot_longer(!ASV, names_to="SampleID", values_to="CLR") %>%
+  left_join(filtered_metadata) %>% 
+  mutate(Drug = factor(Drug, levels = c("Veh","HCQ")))
+
+lmer_data_asvs <- lapply(c("BZH08","BZH64"), function(name) {
+
+dat <-
+lmer_clr_table %>% 
+filter(Donor == name) %>% 
+  group_by(ASV) %>%
+do(
+  lmerTest::lmer(CLR~Drug:experiment_day_zero + experiment_day_zero + (1|ID), data=.) %>%
+    check_fit()
+  ) %>%
+  group_by(Term) %>%
+  mutate(FDR=p.adjust(Pvalue, method="BH")) %>% 
+  mutate(Donor = name)
+} ) %>% do.call(rbind, .)
+
+
+interactive_table(lmer_data_asvs)
+
+lmer_fit_data <- lmer_data_asvs %>%
+  filter(FDR < 0.1) %>% 
+  filter(Term == "DrugHCQ:experiment_day_zero")
+
+interactive_table(lmer_fit_data)
+
+
+```
+
+##### Plots
+
+```{r}
+
+# Collinsella ASVs
+
+lmer_clr_table %>% 
+  filter(Drug %in% c("Veh","HCQ")) %>% 
+  filter(ASV %in% c("Bacteria; Actinobacteriota; Coriobacteriia; Coriobacteriales; Eggerthellaceae; Eggerthella")) %>% 
+  ggplot(aes(x = experiment_day, y = CLR)) +
+  geom_rect(aes(xmin=0.5,
+                  xmax = Inf,
+                  ymin = -Inf,
+                  ymax = Inf), fill = 'gray90', color = 'gray90') +
+  stat_summary(geom = "line", aes(color = Drug), show.legend = FALSE) +
+  stat_summary(geom = "errorbar", width = 0, aes(color = Drug), show.legend = FALSE) +
+  ylab(paste0("CLR")) +
+  xlab("Experiment Days") +
+  scale_x_continuous(breaks = seq(-3, 7, by = 1)) +
+  theme_q2r() +
+  facet_wrap(~Donor, scale = "free_y", nrow =2) +
+  scale_color_manual(values = plot_colors$Drug_colors)
+ggsave("figures/Eggerthella_overtime.pdf", width = 1, height = 2)
+
+subset(lmer_fit_data, Donor == "BZH08")$ASV
+
+
+# Sig ASVs
+lmer_clr_table %>% 
+  filter(Drug %in% c("Veh","HCQ")) %>% 
+  filter(Donor == "BZH08") %>% 
+  filter(ASV %in% subset(lmer_fit_data, Donor == "BZH08")$ASV) %>% 
+  ggplot(aes(x = experiment_day, y = CLR)) +
+  geom_rect(aes(xmin=0.5,
+                  xmax = Inf,
+                  ymin = -Inf,
+                  ymax = Inf), fill = 'gray90', color = 'gray90') +
+  stat_summary(geom = "line", aes(color = Drug)) +
+  stat_summary(geom = "errorbar", width = 0, aes(color = Drug), show.legend = FALSE) +
+  ylab(paste0("CLR")) +
+  xlab("Experiment Days") +
+  scale_x_continuous(breaks = seq(-3, 7, by = 1)) +
+  theme_q2r() +
+  facet_wrap(ASV~Donor, scale = "free_y") +
+  scale_color_manual(values = plot_colors$Drug_colors)
+
+```
+
+
+
+
+#### Estimate Changes
+
+I separate these so that the order of the samples can make the most sense across the groups
+
+```{r}
+
+lapply(c("BZH08","BZH64"), function(x) {
+# Set plot order by decreasing estimate
+order <- lmer_fit_data %>% 
+  # filter(Term == "DrugHCQ:experiment_day_zero") %>% 
+  filter(Donor == x) %>% 
+  arrange(Estimate) %>% 
+  pull(ASV)
+
+lmer_fit_data %>% 
+  # filter(Term == "DrugHCQ:experiment_day_zero") %>%  
+  mutate(ASV = factor(ASV, levels = order)) %>% 
+  filter(Donor == x) %>%
+  mutate(Direction = ifelse(Estimate > 0, "Up", "Down")) %>% 
+  ggplot(aes(x=Estimate, y=ASV, color = Direction)) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  geom_point(show.legend = FALSE,size=1) +
+  geom_errorbar(aes(xmin=Estimate-STDErr, xmax=Estimate+STDErr), width=.2,
+                 position=position_dodge(.9), show.legend = FALSE) +
+  scale_color_manual(values = c("cornflowerblue","indianred")) +
+  coord_flip() +
+  theme_q2r()
+ggsave(paste0("figures/lmer_estimates_",x,".pdf"), height=1.5, width=2, useDingbats=F) 
+} )
+```
+
+#### Check Changes in Abundances
+
+```{r}
+
+lmer_clr_table <- filtered_asv_table[, subset(filtered_metadata, Sample_Type=="Experiment" & Donor == "BZH08")$SampleID] %>%
+  filter_features(1,1) %>% 
+  summarize_taxa(., asv_taxonomy %>% column_to_rownames("ASV")) %>%
+  .$Genus %>% 
+  make_clr() %>%
+  as.data.frame() %>%
+  rownames_to_column("ASV") %>% 
+  pivot_longer(!ASV, names_to = "SampleID", values_to = "CLR") %>%
+  left_join(filtered_metadata)
+
+# top_10_hits <- lmer_fit_data %>% 
+#   filter(Term == "DrugHCQ:experiment_day_zero") %>% 
+#   filter(Donor == "BZH08") %>% 
+#   arrange(desc(abs(Estimate))) %>% 
+#   head(10)
+
+lmer_clr_table %>%
+  filter(ASV %in% order) %>% 
+  filter(Donor == "BZH08" & Drug %in% c("Veh","HCQ")) %>% 
+  ggplot(aes(x = experiment_day, y = CLR, color = Drug, group = Drug)) +
+  stat_summary(fun = "mean", geom = "line") +
+  geom_point(aes(fill = Drug), shape = 21) +
+  facet_wrap(~ASV, scales = "free")
+# ggsave("figures/top_10_estimates.pdf", height=4, width=6.5, useDingbats=F)  
+
+
+lmer_clr_table <- filtered_asv_table[, subset(filtered_metadata, Sample_Type=="Experiment" & Donor == "BZH64")$SampleID] %>%
+  filter_features(1,1) %>% 
+  summarize_taxa(., asv_taxonomy %>% column_to_rownames("ASV")) %>%
+  .$Genus %>% 
+  make_clr() %>%
+  as.data.frame() %>%
+  rownames_to_column("ASV") %>% 
+  pivot_longer(!ASV, names_to = "SampleID", values_to = "CLR") %>%
+  left_join(filtered_metadata)
+
+top_10_hits <- lmer_fit_data %>% 
+  filter(Term == "DrugHCQ:experiment_day_zero") %>% 
+  filter(Donor == "BZH64") %>% 
+  arrange(desc(abs(Estimate))) %>% 
+  head(10)
+lmer_clr_table %>%
+  filter(ASV %in% top_10_hits$ASV) %>% 
+  filter(Donor == "BZH64") %>% 
+  ggplot(aes(x = experiment_day, y = CLR, color = Drug, group = Drug)) +
+  stat_summary(fun = "mean", geom = "line") +
+  geom_point(aes(fill = Drug), shape = 21) +
+  facet_wrap(~ASV, scales = "free")
+
+```
+
+### Specific Plots
+
+```{r}
+
+lmer_clr_table %>% 
+  filter(Drug %in% c("Veh","HCQ")) %>% 
+  filter(ASV %in% c("Bacteria; Actinobacteriota; Coriobacteriia; Coriobacteriales; Coriobacteriaceae; Collinsella; aerofaciens")) %>% 
+  ggplot(aes(x = experiment_day, y = CLR)) +
+  geom_rect(aes(xmin=0.5,
+                  xmax = Inf,
+                  ymin = -Inf,
+                  ymax = Inf), fill = 'gray90', color = 'gray90') +
+  stat_summary(geom = "line", aes(color = Drug), show.legend = FALSE) +
+  stat_summary(geom = "errorbar", width = 0, aes(color = Drug), show.legend = FALSE) +
+  ylab(paste0("CLR")) +
+  xlab("Experiment Days") +
+  scale_x_continuous(breaks = seq(-3, 7, by = 1)) +
+  theme_q2r() +
+  facet_wrap(~Donor, scale = "free_y", ncol = 1) +
+  scale_color_manual(values = plot_colors$Drug_colors)
+ggsave("figures/CLR_Caerofaciens.pdf", width = 2, height = 2.5)
+
+```
+
+
+## ALDEX2
+
+```{r}
+
+input <- filtered_asv_table[, subset(filtered_metadata, Sample_Type=="Experiment" & Donor == "BZH08" & Drug == "Veh" & Day  %in% c(3,10))$SampleID] %>%
+  filter_features(1,1) %>% 
+
+
+conds <- filtered_metadata %>% 
+  filter(SampleID %in% names(input)) %>% 
+  mutate(SampleID = factor(SampleID, levels = names(input))) %>% 
+  arrange(SampleID) %>% 
+  mutate(conds = case_when(
+    Day == 3 ~ "Before",
+    Day == 10 ~ "After"
+  )) %>% 
+  pull(conds)
+
+aldex(input, conds, mc.samples=128, test="t", effect=TRUE,
+     include.sample.summary=FALSE, denom="all", verbose=FALSE, paired.test = TRUE) %>% 
+  as.data.frame() %>% 
+  filter(we.eBH <= 0.1)
+
+
+input <- filtered_asv_table[, subset(filtered_metadata, Sample_Type=="Experiment" & Donor %in% c("BZH64") & Drug %in% c("Veh", "HCQ") & Day  %in% c(10))$SampleID] %>% filter_features(1,1) %>% 
+    summarize_taxa(., asv_taxonomy %>% column_to_rownames("ASV")) %>% 
+.$Genus %>% 
+  as.data.frame()
+
+conds <- filtered_metadata %>% 
+  filter(SampleID %in% colnames(input)) %>% 
+  arrange(SampleID)
+
+input %>% dplyr::select(all_of(conds$SampleID))
+
+aldex(input, conds$Drug, mc.samples=128, test="t", effect=TRUE,
+     include.sample.summary=FALSE, denom="all", verbose=FALSE) %>% 
+  as.data.frame() %>% view()
+
+```
+
+## Taxa Heatmap/Bar Plot
+
+```{r}
+
+
+experiment_metadata <- filtered_metadata %>% 
+  filter(Drug %in% c("Veh","HCQ")) %>% 
+  filter(Sample_Type == "Experiment") %>% 
+  filter(Mouse == "F1")
+
+# I want to add consistent breaks to the x-axis of the plot, so I just added a value here for the donor so that the axis works. 
+donor <- filtered_metadata %>% 
+  filter(Sample_Type == "Donor") %>% 
+  group_by(Donor) %>%
+  arrange(desc(Counts)) %>% 
+  slice_head(n = 1) %>% 
+  ungroup() %>% 
+  dplyr::select(-experiment_day) %>% 
+  mutate(experiment_day = 1)
+
+
+barplot_metadata <- rbind(experiment_metadata, donor)
+barplot_asv_table <- filtered_asv_table[,barplot_metadata$SampleID]
+
+summarize_taxa(barplot_asv_table, filtered_asv_taxonomy %>% column_to_rownames("ASV"))$Genus %>%
+taxa_barplot(., barplot_metadata, "Donor") +
+facet_wrap(Donor~Drug, scales= "free", ncol = 3)
+ggsave("figures/Example_Donorboxplots.pdf")
+
+
+Donor_metadata <- filtered_metadata %>% 
+  filter(Sample_Type == "Donor")
+
+# I want to add consistent breaks to the x-axis of the plot, so I just added a value here for the donor so that the axis works. 
+Donor_asv_table <- filtered_asv_table[,Donor_metadata$SampleID]
+
+
+summarize_taxa(Donor_asv_table, filtered_asv_taxonomy %>% column_to_rownames("ASV"))$Genus %>%
+taxa_barplot(., Donor_metadata, "Donor") +
+facet_wrap(~Donor, scales= "free")
+
+
+genus <- summarize_taxa(barplot_asv_table, filtered_asv_taxonomy %>% column_to_rownames("ASV"))$Genus
+
+plotfeats <- names(sort(rowMeans(genus), decreasing = TRUE)[1:10])
+
+    fplot <- genus %>% 
+      make_percent() %>% 
+      as.data.frame() %>%
+      rownames_to_column("Taxon") %>% gather(-Taxon, key = "SampleID", value = "Abundance") %>% mutate(Taxon = if_else(Taxon %in%
+                                                                                                                         plotfeats, Taxon, "Remainder")) %>% group_by(Taxon, SampleID) %>%
+      summarize(Abundance = sum(Abundance)) %>% ungroup() %>%
+      mutate(Taxon = factor(Taxon, levels = rev(
+        c(plotfeats, "Remainder")
+      ))) %>% 
+      left_join(barplot_metadata)
+  
+q2r_palette <- c("blue4", "olivedrab", "firebrick", "gold", 
+        "darkorchid", "steelblue2", "chartreuse1", "aquamarine", 
+        "yellow3", "coral", "grey")
+    
+    
+ggplot(fplot, aes(x = experiment_day, y = Abundance, fill = Taxon)) +
+  geom_bar(stat = "identity", show.legend = FALSE) + 
+  theme_q2r() + 
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) + 
+  coord_cartesian(expand = FALSE) + 
+  xlab("Sample") +
+  ylab("Abundance") +
+  facet_wrap(Donor~Drug, scales= "free_x", space = "free_x") +
+  scale_fill_manual(values = rev(q2r_palette), 
+            name = "") +
+  scale_x_continuous(breaks = unique(filtered_metadata$experiment_day))
+ggsave("figures/Example_Donorboxplots.pdf", width = 4.5, height = 2)
+
+```
+
+
+## Eggerthella, Collineslla, Prevotella
+
+```{r}
+
+input <- filtered_asv_table[, subset(filtered_metadata, Sample_Type=="Experiment" & Drug %in% c("Veh","HCQ"))$SampleID] %>%
+  filter_features(1,1) %>% 
+  summarize_taxa(., asv_taxonomy %>% column_to_rownames("ASV")) %>% 
+.$Genus %>% 
+  make_clr() %>% 
+  as.data.frame() %>% 
+  rownames_to_column("ASV") %>% 
+  filter(grepl("Prevotella|Eggerthella|Collinellsa",ASV))
+
+input %>% 
+  pivot_longer(!ASV, names_to = "SampleID", values_to = "CLR") %>% 
+  left_join(metadata) %>% 
+  mutate(ASV = gsub("Bacteria; Actinobacteriota; Coriobacteriia; Coriobacteriales; Eggerthellaceae; ", "", ASV)) %>% 
+  # filter(ASV == "Eggerthella") %>% 
+  ggplot(aes(x = experiment_day, y = CLR, color = Drug, group = Drug)) +
+  geom_point() +
+  stat_summary(geom = "line", fun = "mean") +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.1) +
+  facet_wrap(ASV~Donor)
+
+```
+
+
+
+
+```{r}
+
+sample_list <- filtered_metadata %>% 
+  filter(Sample_Type  == "Experiment" & Drug %in% c("HCQ", "Veh") & Mouse == "F1") %>% 
+  mutate(Day = factor(Day)) 
+                                                                     
+
+# Filter ASV table for samples needed to analyze
+input_asv <- filtered_asv_table %>% 
+  as.data.frame() %>% 
+  dplyr::select(all_of(sample_list$SampleID))
+
+
+summarize_taxa(input_asv, filtered_asv_taxonomy %>% column_to_rownames("ASV"))$Genus %>%
+taxa_barplot(., sample_list, "Donor_Drug")
+ggsave("figures/HCQandVeh_exampleBarplot.pdf", height=10, width=10, useDingbats=F)
+
+
+```
+
+
+
